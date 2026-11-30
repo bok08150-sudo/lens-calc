@@ -406,10 +406,14 @@
   }
   .share-btns{display:flex;gap:7px;flex-wrap:wrap}
   .share-btn{
-    flex:1 1 130px;min-width:0;padding:10px 10px;
-    font-size:12px;letter-spacing:-0.03em;white-space:nowrap;
+    flex:1 1 calc(50% - 4px);min-width:0;padding:10px 7px;gap:6px;
+    font-size:11.5px;letter-spacing:-0.03em;white-space:nowrap;
   }
-  .share-btn svg{width:14px;height:14px}
+  .share-btn svg{width:13px;height:13px}
+  @media (min-width:520px){
+    .share-btn{flex:1 1 0;font-size:12px;letter-spacing:-0.02em}
+    .share-btn svg{width:14px;height:14px}
+  }
   .recalc-link{
     appearance:none;-webkit-appearance:none;border:0;background:none;padding:0;cursor:pointer;
     margin:11px 0 0;font:inherit;font-size:12px;font-weight:800;color:#0b4a86;
