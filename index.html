@@ -50,7 +50,7 @@
   ============================================================
   10초 렌즈 압축 & 안경테 추천 계산기
   - 단일 파일 / 외부 CDN·폰트·이미지 의존 없음 (오프라인 실행 가능)
-  - 수익화 자리: 하단 .partner 섹션 (쿠팡 파트너스)
+  - 수익화 자리: 결과 패널 '왜 이 조합인가' 아래 .partner-block (쿠팡 파트너스)
   ============================================================
 -->
 <style>
@@ -397,6 +397,26 @@
   .btn.primary:hover{background:#0d5396}
   .btn svg{width:15px;height:15px;flex:none}
 
+  /* ---------- 공유 바 (결과 카드 바로 아래) ---------- */
+  .share-bar{padding:14px 16px 15px;border-bottom:1px solid var(--line-2);background:#fbfcfe}
+  @media (min-width:600px){ .share-bar{padding:15px 22px 16px} }
+  .share-guide{
+    margin:0 0 10px;font-size:12.5px;line-height:1.5;font-weight:800;
+    letter-spacing:-0.01em;color:var(--ink-2);
+  }
+  .share-btns{display:flex;gap:7px;flex-wrap:wrap}
+  .share-btn{
+    flex:1 1 130px;min-width:0;padding:10px 10px;
+    font-size:12px;letter-spacing:-0.03em;white-space:nowrap;
+  }
+  .share-btn svg{width:14px;height:14px}
+  .recalc-link{
+    appearance:none;-webkit-appearance:none;border:0;background:none;padding:0;cursor:pointer;
+    margin:11px 0 0;font:inherit;font-size:12px;font-weight:800;color:#0b4a86;
+    text-decoration:underline;text-underline-offset:2.5px;text-decoration-thickness:1px;
+  }
+  .recalc-link:hover{color:#0f5ea8}
+
   .disclaimer{
     margin:0;padding:0 16px 18px;
     font-size:11px;line-height:1.6;color:var(--ink-3);
@@ -554,10 +574,6 @@
   }
 
   /* ---------- partner (monetization) ---------- */
-  .partner{padding:6px 0 40px}
-  .partner-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 2px 10px;flex-wrap:wrap}
-  .partner-head h2{margin:0;font-size:15px;font-weight:800;letter-spacing:-0.02em}
-  .partner-head p{margin:0;font-size:11.5px;color:var(--ink-3)}
   .partner-grid{display:grid;gap:10px;grid-template-columns:1fr}
   @media (min-width:520px){ .partner-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} }
   @media (min-width:880px){ .partner-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px} }
@@ -582,6 +598,19 @@
   .p-desc{font-size:11.5px;line-height:1.45;color:var(--ink-3);margin:0}
   .p-link{margin-top:3px;font-size:11.5px;font-weight:800;color:#0f5ea8}
   .p-link::after{content:" →"}
+
+  /* 결과 패널 안으로 들어온 관리용품 블록 */
+  .partner-block .partner-grid{grid-template-columns:1fr;gap:9px}
+  .partner-sub{margin:-3px 0 10px;font-size:12px;line-height:1.6;color:var(--ink-3)}
+  .partner-more{margin-top:10px;border-top:1px dashed var(--line);padding-top:9px}
+  .partner-more summary{
+    cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;
+    padding:2px 0;font-size:12px;font-weight:800;color:#0b4a86;
+  }
+  .partner-more summary::-webkit-details-marker{display:none}
+  .partner-more summary::after{content:"+";margin-left:auto;font-weight:800;color:var(--ink-3)}
+  .partner-more[open] summary::after{content:"–"}
+  .partner-more .partner-grid{margin-top:9px}
 
   /* ---------- FAQ (본문 SEO) ---------- */
   .faq{padding:6px 0 32px}
@@ -946,6 +975,32 @@
         </div>
       </div>
 
+      <!-- 결과를 본 직후 바로 보이는 공유 바 -->
+      <div class="share-bar" id="shareBar">
+        <p class="share-guide">안경 맞추기 전, 가족·친구에게도 10초만 시켜보세요</p>
+        <div class="share-btns">
+          <button type="button" class="btn share-btn" id="kakaoBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.9 9.9 0 0 1-2.8-.4L4 21l1.3-3.5A8.2 8.2 0 0 1 3 11.5a8.4 8.4 0 0 1 9-8.4 8.4 8.4 0 0 1 9 8.4Z"/>
+            </svg>
+            카톡으로 보내기
+          </button>
+          <button type="button" class="btn share-btn" id="linkBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>
+            </svg>
+            링크 복사
+          </button>
+          <button type="button" class="btn share-btn" id="imgBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/>
+            </svg>
+            결과 이미지 저장
+          </button>
+        </div>
+        <button type="button" class="recalc-link" id="recalcBtn">다른 사람 도수로 다시 계산 ↺</button>
+      </div>
+
       <p class="jargon-note"><b>‘압축’의 뜻</b> — 소비자·안경원에서 쓰는 표현이며, 렌즈를 물리적으로 눌러 압축하는 것이 아닙니다. 실제로는 <b>더 높은 굴절률 렌즈(1.56 → 1.60 → 1.67 → 1.74)</b>를 써서 같은 도수에서 곡면 높이(사지타)를 줄이는 것이고, 도수를 낮추는 것도 아닙니다.</p>
 
       <div class="stats">
@@ -1026,6 +1081,120 @@
         </ul>
       </div>
 
+      <!-- ================= 렌즈 관리용품 (쿠팡 파트너스) — 결과 바로 아래 ================= -->
+      <div class="block partner-block" id="partnerBlock">
+        <h3>이 렌즈, 이렇게 쓰면 오래 갑니다</h3>
+        <p class="partner-sub">17년 현장에서 가장 많이 권한 관리용품 3가지입니다. 지금 결과의 테 크기·두께와 함께 보세요.</p>
+
+        <!--
+          =====================================================================
+          [쿠팡 파트너스 링크 삽입 위치]
+          각 카드의 <a class="p-card" href="..."> 만 바꾸면 됩니다.
+          기본 3종 : 하드 안경케이스 · 김서림 방지 와이프 · 실리콘 코받침
+          더보기 3종: 초음파 세척기 · 안경줄 · 오디오 스마트 글래스
+          rel="sponsored nofollow noopener" target="_blank" 는 유지하세요.
+          =====================================================================
+        -->
+        <p class="partner-aff"><b>제휴 고지</b> — 아래 상품 링크는 <b>쿠팡 파트너스 활동</b>의 일환으로, 이 링크를 통해 구매하시면 이 페이지 운영자에게 일정액의 수수료가 지급됩니다. 구매 가격은 동일하며, 상품 가격·배송 정보는 쿠팡 판매 페이지 기준입니다.</p>
+
+        <div class="partner-grid">
+          <!-- 기본 1: 하드 안경케이스 -->
+          <a class="p-card" href="https://link.coupang.com/a/iXC67gL7xQ" data-slot="case" target="_blank" rel="sponsored nofollow noopener">
+            <div class="p-thumb">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 9.5c0-1.4 1.1-2.5 2.5-2.5h13c1.4 0 2.5 1.1 2.5 2.5v5.7c0 1.8-1.4 3.3-3.2 3.3H6.2C4.4 18.5 3 17 3 15.2Z"/><path d="M3 10.8h18"/><path d="M9.6 5.2h4.8"/>
+              </svg>
+            </div>
+            <div class="p-body">
+              <span class="p-cat">보관</span>
+              <p class="p-name">하드 안경케이스</p>
+              <p class="p-desc">가방 속 눌림·기스 막는 하드 케이스</p>
+              <span class="p-link">쿠팡에서 확인하기</span>
+            </div>
+          </a>
+
+          <!-- 기본 2: 김서림 방지 와이프 -->
+          <a class="p-card" href="https://link.coupang.com/a/iXto4yfvbw" data-slot="anti-fog" target="_blank" rel="sponsored nofollow noopener">
+            <div class="p-thumb">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 13c0-2.8 2.7-5 6-5s6 2.2 6 5"/><path d="M6 13h12"/><path d="M8 16.5c1.2 1 2.5 1.5 4 1.5s2.8-.5 4-1.5"/><path d="M12 3v2.5"/><path d="M5.2 4.6 6.6 6.2"/><path d="M18.8 4.6 17.4 6.2"/>
+              </svg>
+            </div>
+            <div class="p-body">
+              <span class="p-cat">김서림</span>
+              <p class="p-name">김서림 방지 와이프</p>
+              <p class="p-desc">마스크·실내외 온도차에 쓰는 안티포그 와이프</p>
+              <span class="p-link">쿠팡에서 확인하기</span>
+            </div>
+          </a>
+
+          <!-- 기본 3: 실리콘 코받침 -->
+          <a class="p-card" href="https://link.coupang.com/a/iXtqWVv5MG" data-slot="nose-pad" target="_blank" rel="sponsored nofollow noopener">
+            <div class="p-thumb">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 7h16"/><path d="M7 7v6a3 3 0 0 0 3 3h1"/><path d="M17 7v6a3 3 0 0 1-3 3h-1"/><circle cx="12" cy="19" r="1.6"/>
+              </svg>
+            </div>
+            <div class="p-body">
+              <span class="p-cat">착용감</span>
+              <p class="p-name">실리콘 코받침 · 귀팁</p>
+              <p class="p-desc">흘러내림·귀 통증 잡는 소모품</p>
+              <span class="p-link">쿠팡에서 확인하기</span>
+            </div>
+          </a>
+        </div>
+
+        <details class="partner-more">
+          <summary>다른 관리용품 더보기</summary>
+          <div class="partner-grid">
+            <!-- 더보기 1: 초음파 세척기 -->
+            <a class="p-card" href="https://link.coupang.com/a/iXtm7CRlQG" data-slot="ultrasonic" target="_blank" rel="sponsored nofollow noopener">
+              <div class="p-thumb">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="6" width="18" height="13" rx="3"/><path d="M7 10h10"/><circle cx="8" cy="14" r="1"/><circle cx="12" cy="15" r="1"/><circle cx="16" cy="14" r="1"/>
+                </svg>
+              </div>
+              <div class="p-body">
+                <span class="p-cat">세척</span>
+                <p class="p-name">초음파 안경 세척기</p>
+                <p class="p-desc">코받침 틈·림 안쪽에 낀 피지까지</p>
+                <span class="p-link">쿠팡에서 확인하기</span>
+              </div>
+            </a>
+
+            <!-- 더보기 2: 안경줄(스트랩) -->
+            <a class="p-card" href="https://link.coupang.com/a/iXDbnOl9pI" data-slot="strap" target="_blank" rel="sponsored nofollow noopener">
+              <div class="p-thumb">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="7" cy="9" r="3"/><path d="M10 9h4"/><path d="M14 9c3 0 4 2.6 4 5.5V19"/><circle cx="18" cy="20.2" r="1"/><path d="M4.6 11.4 5.6 20"/>
+                </svg>
+              </div>
+              <div class="p-body">
+                <span class="p-cat">분실방지</span>
+                <p class="p-name">안경줄 스트랩</p>
+                <p class="p-desc">벗어도 목에 걸어 두는 실리콘 줄</p>
+                <span class="p-link">쿠팡에서 확인하기</span>
+              </div>
+            </a>
+
+            <!-- 더보기 3: 오디오 스마트 글래스 -->
+            <a class="p-card" href="https://link.coupang.com/a/iXC3QbnPzM" data-slot="ai-glasses" target="_blank" rel="sponsored nofollow noopener">
+              <div class="p-thumb">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="2.5" y="9.5" width="8" height="5.5" rx="2.2"/><rect x="13.5" y="9.5" width="8" height="5.5" rx="2.2"/><path d="M10.5 11.6c1-.7 2-.7 3 0"/><path d="M6.5 9.5V7.5"/><path d="M17.5 9.5V7.5"/><path d="M20 5.2c1 .8 1.6 1.7 1.6 2.6"/>
+                </svg>
+              </div>
+              <div class="p-body">
+                <span class="p-cat">오디오</span>
+                <p class="p-name">오디오 스마트 글래스</p>
+                <p class="p-desc">블루투스 오디오, 안경처럼 착용</p>
+                <span class="p-link">쿠팡에서 확인하기</span>
+              </div>
+            </a>
+          </div>
+        </details>
+      </div>
+
       <div class="block" id="designCompare">
         <h3>렌즈 설계 4단계 비교</h3>
         <p class="dc-intro">지금 조합 추천은 <b id="dcNow">—</b>. 같은 도수라도 설계에 따라 두께·주변부 왜곡·시야가 달라집니다.</p>
@@ -1051,12 +1220,6 @@
       </div>
 
       <div class="actions">
-        <button type="button" class="btn primary" id="copyBtn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>
-          </svg>
-          결과 복사
-        </button>
         <button type="button" class="btn" id="resetBtn">초기화</button>
       </div>
 
@@ -1091,121 +1254,6 @@
     </div>
   </section>
 
-  <!-- ================= 수익화 자리 (쿠팡 파트너스) ================= -->
-  <section class="partner" aria-labelledby="partnerTitle">
-    <div class="partner-head">
-      <h2 id="partnerTitle">안경 관리, 이거면 끝</h2>
-      <p>안경 오래 쓰는 사람들이 실제로 쓰는 용품</p>
-    </div>
-
-    <!--
-      =====================================================================
-      [쿠팡 파트너스 링크 삽입 위치]
-      아래 6개 카드의 <a class="p-card" href="여기에_파트너스_링크"> 만 바꾸면 됩니다.
-      - 초음파 세척기 : href="https://link.coupang.com/..." (본인 파트너스 링크)
-      - 김서림 방지제 : href="https://link.coupang.com/..."
-      - 실리콘 코받침 : href="https://link.coupang.com/..."
-      - AI 스마트 글래스 : href="https://link.coupang.com/..."
-      - 하드 안경케이스 : href="https://link.coupang.com/..."
-      - 안경줄(스트랩) : href="https://link.coupang.com/..."
-      썸네일은 <div class="p-thumb"> 안에 <img src="상품이미지URL" alt="상품명">
-      를 넣거나, 파트너스 상품 이미지 태그로 교체하세요.
-      rel="sponsored nofollow noopener" target="_blank" 는 유지하는 것을 권장합니다.
-      =====================================================================
-    -->
-    <p class="partner-aff"><b>제휴 고지</b> — 아래 상품 링크는 <b>쿠팡 파트너스 활동</b>의 일환으로, 이 링크를 통해 구매하시면 이 페이지 운영자에게 일정액의 수수료가 지급됩니다. 구매 가격은 동일하며, 상품 가격·배송 정보는 쿠팡 판매 페이지 기준입니다.</p>
-    <div class="partner-grid">
-      <!-- SLOT 1: 초음파 세척기 -->
-      <a class="p-card" href="https://link.coupang.com/a/iXtm7CRlQG" data-slot="ultrasonic" target="_blank" rel="sponsored nofollow noopener">
-        <div class="p-thumb">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="6" width="18" height="13" rx="3"/><path d="M7 10h10"/><circle cx="8" cy="14" r="1"/><circle cx="12" cy="15" r="1"/><circle cx="16" cy="14" r="1"/>
-          </svg>
-        </div>
-        <div class="p-body">
-          <span class="p-cat">세척</span>
-          <p class="p-name">초음파 안경 세척기</p>
-          <p class="p-desc">코받침 틈·림 안쪽에 낀 피지까지</p>
-          <span class="p-link">쿠팡에서 보기</span>
-        </div>
-      </a>
-
-      <!-- SLOT 2: 김서림 방지제 -->
-      <a class="p-card" href="https://link.coupang.com/a/iXto4yfvbw" data-slot="anti-fog" target="_blank" rel="sponsored nofollow noopener">
-        <div class="p-thumb">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M6 13c0-2.8 2.7-5 6-5s6 2.2 6 5"/><path d="M6 13h12"/><path d="M8 16.5c1.2 1 2.5 1.5 4 1.5s2.8-.5 4-1.5"/><path d="M12 3v2.5"/><path d="M5.2 4.6 6.6 6.2"/><path d="M18.8 4.6 17.4 6.2"/>
-          </svg>
-        </div>
-        <div class="p-body">
-          <span class="p-cat">김서림</span>
-          <p class="p-name">김서림 방지제</p>
-          <p class="p-desc">마스크·실내외 온도차에 필수</p>
-          <span class="p-link">쿠팡에서 보기</span>
-        </div>
-      </a>
-
-      <!-- SLOT 3: 실리콘 코받침 / 귀팁 -->
-      <a class="p-card" href="https://link.coupang.com/a/iXtqWVv5MG" data-slot="nose-pad" target="_blank" rel="sponsored nofollow noopener">
-        <div class="p-thumb">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M4 7h16"/><path d="M7 7v6a3 3 0 0 0 3 3h1"/><path d="M17 7v6a3 3 0 0 1-3 3h-1"/><circle cx="12" cy="19" r="1.6"/>
-          </svg>
-        </div>
-        <div class="p-body">
-          <span class="p-cat">착용감</span>
-          <p class="p-name">실리콘 코받침 · 귀팁</p>
-          <p class="p-desc">흘러내림·귀 통증 잡는 소모품</p>
-          <span class="p-link">쿠팡에서 보기</span>
-        </div>
-      </a>
-
-      <!-- SLOT 4: AI 스마트 글래스 -->
-      <a class="p-card" href="https://link.coupang.com/a/iXC3QbnPzM" data-slot="ai-glasses" target="_blank" rel="sponsored nofollow noopener">
-        <div class="p-thumb">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="2.5" y="9.5" width="8" height="5.5" rx="2.2"/><rect x="13.5" y="9.5" width="8" height="5.5" rx="2.2"/><path d="M10.5 11.6c1-.7 2-.7 3 0"/><path d="M6.5 9.5V7.5"/><path d="M17.5 9.5V7.5"/><path d="M20 5.2c1 .8 1.6 1.7 1.6 2.6"/>
-          </svg>
-        </div>
-        <div class="p-body">
-          <span class="p-cat">스마트</span>
-          <p class="p-name">AI 스마트 글래스</p>
-          <p class="p-desc">블루투스 오디오·번역, 안경처럼 착용</p>
-          <span class="p-link">쿠팡에서 보기</span>
-        </div>
-      </a>
-
-      <!-- SLOT 5: 하드 안경케이스 -->
-      <a class="p-card" href="https://link.coupang.com/a/iXC67gL7xQ" data-slot="case" target="_blank" rel="sponsored nofollow noopener">
-        <div class="p-thumb">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M3 9.5c0-1.4 1.1-2.5 2.5-2.5h13c1.4 0 2.5 1.1 2.5 2.5v5.7c0 1.8-1.4 3.3-3.2 3.3H6.2C4.4 18.5 3 17 3 15.2Z"/><path d="M3 10.8h18"/><path d="M9.6 5.2h4.8"/>
-          </svg>
-        </div>
-        <div class="p-body">
-          <span class="p-cat">보관</span>
-          <p class="p-name">하드 안경케이스</p>
-          <p class="p-desc">가방 속 눌림·기스 막는 하드 케이스</p>
-          <span class="p-link">쿠팡에서 보기</span>
-        </div>
-      </a>
-
-      <!-- SLOT 6: 안경줄(스트랩) -->
-      <a class="p-card" href="https://link.coupang.com/a/iXDbnOl9pI" data-slot="strap" target="_blank" rel="sponsored nofollow noopener">
-        <div class="p-thumb">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="7" cy="9" r="3"/><path d="M10 9h4"/><path d="M14 9c3 0 4 2.6 4 5.5V19"/><circle cx="18" cy="20.2" r="1"/><path d="M4.6 11.4 5.6 20"/>
-          </svg>
-        </div>
-        <div class="p-body">
-          <span class="p-cat">분실방지</span>
-          <p class="p-name">안경줄 스트랩</p>
-          <p class="p-desc">벗어도 목에 걸어 두는 실리콘 줄</p>
-          <span class="p-link">쿠팡에서 보기</span>
-        </div>
-      </a>
-    </div>
-  </section>
 </main>
 
 <footer class="site-footer">
@@ -2183,43 +2231,299 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 1600);
   }
-  function summaryText() {
-    var r = compute();
-    return [
-      "[10초 렌즈 압축 계산 결과]",
-      "도수: SPH " + fmt(r.sph) + " / CYL " + fmt(r.cyl) + " (SE " + fmt(r.se) + ", 최대 " + fmt(r.sph + r.cyl) + ")",
-      "테: " + FRAMES[state.frame].label + " · " + r.sizeLabel + " 테 (렌즈 가로폭 " + r.sizeA + "mm · 브릿지 " + r.bridge + "mm · PD " + r.pd + "mm)",
-      "FPD " + r.fpd + "mm · 편심 " + sgnTxt(r.dec, 1) + "mm(" + (Math.abs(r.dec) < 0.05 ? "중심 일치" : (r.dec > 0 ? "코쪽·비측" : "귀쪽·이측")) + ") · 렌즈 지름 " + r.dia + "mm",
-      "굴절률: " + r.pick + (r.manual
-        ? " (직접 선택 · 자동 추천 " + r.autoPick + " 대비 " + (r.thickDiff > 0.02 ? "+" + n1(r.thickDiff) + "mm 두꺼움" : (r.thickDiff < -0.02 ? "−" + n1(-r.thickDiff) + "mm 얇음" : "동일")) + ")"
-        : " (자동 추천)") + " + " + r.design + " — " + r.designSub,
-      "설계 단계: 4단계(구면<비구면<양면비구면<프리폼) 중 " + r.designStep + "단계",
-      (r.sph > 0 ? "중심" : "테두리") + " 두께 추정(최대): 약 " + r.thickness.toFixed(1) + "mm",
-      LAST_SIDE,
-      "※ 실제 두께는 렌즈 지름·가공 방식에 따라 달라집니다. 검안·조제 전 참고용."
-    ].join("\n");
+  function trackEvent(name, params) {
+    if (typeof gtag === "function") gtag("event", name, params || {});
   }
-  $("#copyBtn").addEventListener("click", function () {
-    var text = summaryText();
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () {
-        showToast("결과를 복사했습니다");
-      }).catch(function () { fallbackCopy(text); });
-    } else {
-      fallbackCopy(text);
-    }
-  });
-  function fallbackCopy(text) {
+
+  /* ---------------- 공유 (결과 카드 바로 아래) ---------------- */
+  var PAGE_URL = location.origin + location.pathname;
+  function shareText() {
+    var r = compute();
+    return "내 도수로 렌즈 두께 10초 계산 — " + (r.sph > 0 ? "중심" : "테두리") + " " + n1(r.thickness) + "mm · 추천 " + r.pick + " (" + r.design + "). 안경 맞추기 전에 가족·친구 도수도 확인해 보세요.";
+  }
+  function execCopy(text) {
     var ta = document.createElement("textarea");
     ta.value = text;
+    ta.setAttribute("readonly", "");
     ta.style.position = "fixed";
     ta.style.top = "-1000px";
     document.body.appendChild(ta);
     ta.select();
-    try { document.execCommand("copy"); showToast("결과를 복사했습니다"); }
-    catch (e) { showToast("복사가 차단되었습니다"); }
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
     document.body.removeChild(ta);
+    return ok;
   }
+  function copyLink() {
+    function done() { showToast("링크를 복사했습니다 · 카톡에 붙여넣으세요"); }
+    function fail() { showToast("복사가 막혔습니다 · 주소창의 링크를 복사해 주세요"); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(PAGE_URL).then(done).catch(function () {
+        execCopy(PAGE_URL) ? done() : fail();
+      });
+    } else {
+      execCopy(PAGE_URL) ? done() : fail();
+    }
+  }
+
+  $("#kakaoBtn").addEventListener("click", function () {
+    trackEvent("share_click", { method: "web_share" });
+    if (!navigator.share) { copyLink(); return; }
+    navigator.share({
+      title: "10초 렌즈 압축 & 안경테 추천 계산기",
+      text: shareText(),
+      url: PAGE_URL
+    }).catch(function (err) {
+      if (err && err.name === "AbortError") return;
+      copyLink();
+    });
+  });
+
+  $("#linkBtn").addEventListener("click", function () {
+    trackEvent("share_click", { method: "copy_link" });
+    copyLink();
+  });
+
+  /* ---------------- 결과 이미지 카드 (Canvas 1080×1350) ---------------- */
+  var FONT_STACK = '"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Nanum Gothic","Noto Sans CJK KR",system-ui,-apple-system,sans-serif';
+  function roundRectPath(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+  function setFont(ctx, weight, size) {
+    ctx.font = weight + " " + size + "px " + FONT_STACK;
+  }
+  function fitSize(ctx, text, maxW, weight, size) {
+    var s = size;
+    setFont(ctx, weight, s);
+    while (s > 12 && ctx.measureText(text).width > maxW) { s -= 2; setFont(ctx, weight, s); }
+    return s;
+  }
+  function drawResultCard() {
+    var W = 1080, H = 1350;
+    var canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = H;
+    var ctx = canvas.getContext("2d");
+    var r = compute();
+    var lv = thicknessLevel(r.thickness);
+    var thickLabel = (r.sph > 0 ? "중심 두께 (추정)" : "테두리 두께 (추정)");
+    var thickTxt = n1(r.thickness) + "mm";
+    var pickGauge = Math.max(0, Math.min(100, lv.p));
+
+    // 배경
+    var bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, "#0b2b47");
+    bg.addColorStop(0.55, "#134a72");
+    bg.addColorStop(1, "#0b2b47");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // 장식 원
+    ctx.globalAlpha = 0.09;
+    ctx.fillStyle = "#8fd6ff";
+    ctx.beginPath(); ctx.arc(966, 96, 210, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(96, 1252, 160, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+
+    // 상단 라벨 · 헤드라인
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    setFont(ctx, "800", 28);
+    ctx.fillStyle = "#9fc6e2";
+    ctx.fillText("안경사 17년 실전 기준 · 10초 렌즈 압축 계산기", 72, 120);
+
+    ctx.fillStyle = "#ffffff";
+    fitSize(ctx, "내 렌즈, 이 정도 두께래요", 936, "800", 72);
+    ctx.fillText("내 렌즈, 이 정도 두께래요", 64, 236);
+
+    // 결과 카드
+    ctx.fillStyle = "#ffffff";
+    roundRectPath(ctx, 64, 288, 952, 856, 44);
+    ctx.fill();
+
+    var L = 136, R = 560, CW = 380;
+
+    // 추천 굴절률
+    setFont(ctx, "800", 30);
+    ctx.fillStyle = "#5a7fa3";
+    ctx.fillText("추천 굴절률", L, 368);
+
+    setFont(ctx, "800", 150);
+    ctx.fillStyle = "#0b2b47";
+    ctx.fillText(r.pick, L, 528);
+
+    // 렌즈 설계
+    setFont(ctx, "800", 30);
+    ctx.fillStyle = "#5a7fa3";
+    ctx.fillText("렌즈 설계", R, 368);
+
+    fitSize(ctx, r.design, CW, "800", 44);
+    ctx.fillStyle = "#0b2b47";
+    ctx.fillText(r.design, R, 452);
+
+    fitSize(ctx, r.designSub, CW, "700", 26);
+    ctx.fillStyle = "#7a8898";
+    ctx.fillText(r.designSub, R, 504);
+
+    // 구분선
+    ctx.fillStyle = "#e6eaf0";
+    ctx.fillRect(L, 586, 808, 2);
+
+    // 두께
+    setFont(ctx, "800", 30);
+    ctx.fillStyle = "#5a7fa3";
+    ctx.fillText(thickLabel, L, 652);
+
+    setFont(ctx, "800", 112);
+    ctx.fillStyle = "#0b2b47";
+    ctx.fillText(thickTxt, L, 776);
+
+    // 게이지
+    setFont(ctx, "800", 26);
+    ctx.fillStyle = "#5a7fa3";
+    var gaugeLabel = "압축 필요도 · " + lv.t;
+    fitSize(ctx, gaugeLabel, CW, "800", 26);
+    ctx.fillText(gaugeLabel, R, 650);
+
+    ctx.fillStyle = "#e8edf3";
+    roundRectPath(ctx, R, 672, 384, 22, 11);
+    ctx.fill();
+    if (pickGauge > 0) {
+      var g = ctx.createLinearGradient(R, 0, R + 384, 0);
+      g.addColorStop(0, "#3fb8a0");
+      g.addColorStop(0.55, "#ffc24d");
+      g.addColorStop(1, "#f47b4f");
+      ctx.fillStyle = g;
+      roundRectPath(ctx, R, 672, Math.max(22, 384 * pickGauge / 100), 22, 11);
+      ctx.fill();
+    }
+
+    setFont(ctx, "700", 24);
+    ctx.fillStyle = "#8895a5";
+    ctx.fillText("가장 두꺼운 " + (r.sph > 0 ? "중심" : "가장자리") + " 기준 · 최대 " + n1(r.thickness) + "mm", R, 738);
+
+    // 요약 박스
+    ctx.fillStyle = "#f4f7fa";
+    roundRectPath(ctx, L, 800, 808, 168, 28);
+    ctx.fill();
+
+    var cols = [
+      { x: L + 808 * 0.1667, label: "도수 SPH / CYL", value: fmt(r.sph) + " / " + fmt(r.cyl) },
+      { x: L + 808 * 0.5, label: "테 크기 · PD", value: r.sizeA + "mm · " + r.pd + "mm" },
+      { x: L + 808 * 0.8333, label: "등가도수 SE", value: fmt(r.se) + "D" }
+    ];
+    ctx.textAlign = "center";
+    cols.forEach(function (c) {
+      setFont(ctx, "700", 23);
+      ctx.fillStyle = "#7a8898";
+      ctx.fillText(c.label, c.x, 852);
+      fitSize(ctx, c.value, 252, "800", 34);
+      ctx.fillStyle = "#0b2b47";
+      ctx.fillText(c.value, c.x, 912);
+    });
+    ctx.textAlign = "left";
+
+    // 카드 하단 안내
+    setFont(ctx, "700", 23);
+    ctx.fillStyle = "#8895a5";
+    var noteTxt = "※ 추정치입니다. 실제 두께는 렌즈 지름·림 형상·가공 방식에 따라 달라집니다.";
+    fitSize(ctx, noteTxt, 808, "700", 23);
+    ctx.fillText(noteTxt, L, 1052);
+
+    // 푸터
+    ctx.fillStyle = "rgba(255,255,255,0.18)";
+    ctx.fillRect(72, 1196, 936, 2);
+
+    ctx.fillStyle = "#ffffff";
+    fitSize(ctx, "bok08150-sudo.github.io/lens-calc/", 620, "800", 32);
+    ctx.fillText("bok08150-sudo.github.io/lens-calc/", 72, 1258);
+
+    ctx.textAlign = "right";
+    fitSize(ctx, "17년차 안경사 계산기", 280, "800", 28);
+    ctx.fillStyle = "#cfe5f4";
+    ctx.fillText("17년차 안경사 계산기", 1008, 1258);
+
+    setFont(ctx, "700", 23);
+    ctx.fillStyle = "#7fa5c2";
+    ctx.fillText("무료 · 로그인 없이 바로 계산 · 안경원 검안 전 참고용", 1008, 1306);
+    ctx.textAlign = "left";
+
+    return canvas;
+  }
+
+  function saveResultImage() {
+    var canvas = drawResultCard();
+    var fileName = "lens-thickness-" + compute().pick + ".png";
+
+    function triggerDownload(url) {
+      var a = document.createElement("a");
+      if ("download" in a) {
+        a.href = url;
+        a.download = fileName;
+        a.rel = "noopener";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast("결과 이미지를 저장했습니다 · 카톡·인스타에 올려보세요");
+      } else {
+        window.open(url, "_blank");
+        showToast("열린 이미지를 길게 눌러 저장하세요");
+      }
+    }
+
+    if (canvas.toBlob) {
+      canvas.toBlob(function (blob) {
+        if (!blob) { showToast("이미지를 만들지 못했습니다"); return; }
+        var url = URL.createObjectURL(blob);
+        triggerDownload(url);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+      }, "image/png");
+    } else {
+      triggerDownload(canvas.toDataURL("image/png"));
+    }
+  }
+
+  $("#imgBtn").addEventListener("click", function () {
+    trackEvent("share_click", { method: "save_image" });
+    saveResultImage();
+  });
+
+  // 다른 사람 도수로 다시 계산 — 입력 폼으로 부드럽게 이동
+  $("#recalcBtn").addEventListener("click", function () {
+    var panel = document.querySelector(".panel");
+    if (panel) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    var sph = document.getElementById("sph");
+    if (sph) setTimeout(function () { try { sph.focus({ preventScroll: true }); } catch (e) { sph.focus(); } }, 350);
+  });
+
+  // 쿠팡 섹션 노출 (세션당 1회)
+  (function () {
+    var el = document.getElementById("partnerBlock");
+    if (!el || !("IntersectionObserver" in window)) return;
+    var sent = false;
+    try { sent = sessionStorage.getItem("lc_coupang_view") === "1"; } catch (e) {}
+    if (sent) return;
+    var io = new IntersectionObserver(function (entries) {
+      for (var i = 0; i < entries.length; i++) {
+        if (!entries[i].isIntersecting || sent) continue;
+        sent = true;
+        try { sessionStorage.setItem("lc_coupang_view", "1"); } catch (e) {}
+        trackEvent("coupang_section_view", { section: "partner_block" });
+        io.disconnect();
+      }
+    }, { threshold: 0.25 });
+    io.observe(el);
+  })();
 
   $("#resetBtn").addEventListener("click", function () {
     state = { sph: DEFAULT.sph, cyl: DEFAULT.cyl, frame: DEFAULT.frame, lens: DEFAULT.lens, pd: DEFAULT.pd, bridge: DEFAULT.bridge, index: "auto" };
