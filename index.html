@@ -705,7 +705,7 @@
         {
           "@type": "Question",
           "name": "난시가 있으면 두께가 더 두꺼워지나요?",
-          "acceptedAnswer": { "@type": "Answer", "text": "가장 두꺼운 방향은 SPH와 CYL을 합한 최대 굴절력으로 정해집니다. -6.00 -1.25라면 -7.25D 기준으로 계산되므로 난시가 강할수록 테두리가 두꺼워지고, 난시 축 방향에 따라 두꺼운 위치가 달라집니다. 근시는 테두리가, 원시는 중심이 두꺼워집니다." }
+          "acceptedAnswer": { "@type": "Answer", "text": "가장 두꺼운 방향은 두 경선(SPH와 SPH+CYL) 중 절댓값이 큰 최대 굴절력으로 정해집니다. -6.00 -1.25라면 -7.25D, +2.00 -2.00이라면 +2.00D 기준으로 계산되므로 난시가 강할수록 두께가 두꺼워지고, 난시 축 방향에 따라 두꺼운 위치가 달라집니다. 근시는 테두리가, 원시는 중심이 두꺼워집니다." }
         }
       ]
     }
@@ -1009,7 +1009,7 @@
 
       <div class="stats">
         <div class="stat"><span class="k">등가도수 (SE)</span><span class="v" id="seVal">-6.63<small>D</small></span></div>
-        <div class="stat"><span class="k">최대 굴절력 |SPH+CYL|</span><span class="v" id="powVal">-7.25<small>D</small></span></div>
+        <div class="stat"><span class="k">최대 굴절력 (강한 경선)</span><span class="v" id="powVal">-7.25<small>D</small></span></div>
         <div class="stat"><span class="k" id="thickKey">테두리 두께 (최대)</span><span class="v" id="thickVal">5.1<small>mm</small></span></div>
         <div class="stat"><span class="k">FPD (프레임 PD)</span><span class="v" id="fpdVal">68<small>mm</small></span></div>
         <div class="stat"><span class="k" id="decKey">편심량 d (코쪽)</span><span class="v" id="decVal">+2.5<small>mm</small></span></div>
@@ -1234,7 +1234,7 @@
       </details>
       <details>
         <summary>난시가 있으면 두께가 더 두꺼워지나요?</summary>
-        <p class="faq-a">가장 두꺼운 방향은 SPH와 CYL을 합한 <b>최대 굴절력</b>으로 정해집니다. -6.00 -1.25라면 -7.25D 기준으로 계산되므로 난시가 강할수록 테두리가 두꺼워지고, 난시 축 방향에 따라 두꺼운 위치가 달라집니다. 근시는 <b>테두리</b>가, 원시는 <b>중심</b>이 두꺼워집니다.</p>
+        <p class="faq-a">가장 두꺼운 방향은 두 경선(SPH와 SPH+CYL) 중 절댓값이 큰 <b>최대 굴절력</b>으로 정해집니다. -6.00 -1.25라면 -7.25D, +2.00 -2.00이라면 +2.00D 기준으로 계산되므로 난시가 강할수록 두께가 두꺼워지고, 난시 축 방향에 따라 두꺼운 위치가 달라집니다. 근시는 <b>테두리</b>가, 원시는 <b>중심</b>이 두꺼워집니다.</p>
       </details>
       <details>
         <summary>계산기 두께 수치는 실제 렌즈와 같은가요?</summary>
@@ -1345,10 +1345,20 @@
   }
 
   /* ---------------- 계산 ---------------- */
+  // 두 경선: SPH(한 경선)와 SPH+CYL(직각 경선). 절댓값이 큰 쪽이 두께를 좌우하는 최강 경선이다.
+  // 마이너스 난시 표기에서 SPH가 플러스일 때는 SPH+CYL보다 SPH(SPH+CYL이 0 포함)가 더 강할 수 있다.
+  function strongMeridian(sph, cyl) {
+    var m2 = sph + cyl;
+    return Math.abs(sph) >= Math.abs(m2) ? sph : m2;
+  }
+  function maxPower(sph, cyl) {
+    return Math.abs(strongMeridian(sph, cyl));
+  }
   function compute() {
     var sph = state.sph, cyl = state.cyl;
     var se = sph + cyl / 2;                 // 등가도수
-    var pow = Math.abs(sph + cyl);          // 최대 굴절력 (최강 경선)
+    var strong = strongMeridian(sph, cyl); // 최강 경선 (부호 포함)
+    var pow = Math.abs(strong);             // 최대 굴절력 (최강 경선의 절댓값)
     var sizeA = state.lens;
     var sizeKey = lensKeyOf(sizeA);
     var frame = FRAMES[state.frame];
@@ -1398,7 +1408,7 @@
        근시(마이너스): 중심을 가공 최소 1.0mm로 두고 가장자리가 sag만큼 두꺼워짐 → 오목 단면
        원시(플러스):  가장자리를 최소 1.2mm로 두고 중심이 sag만큼 두꺼워짐 → 볼록 단면
        0.00도수: 균일 1.5mm 평면 단면 */
-    var mode = plano ? "plano" : ((sph + cyl) > 0 ? "plus" : "minus");
+    var mode = plano ? "plano" : (strong > 0 ? "plus" : "minus");
     var prof = {
       mode: mode,
       te: mode === "plus" ? 1.2 : (mode === "plano" ? 1.5 : round(1.0 + chosen.sag, 2)),
@@ -1417,7 +1427,8 @@
     var frameGain = (r * r) / (rSmall * rSmall) - 1;
 
     return {
-      sph: sph, cyl: cyl, se: se, pow: pow, sev: sev, plano: plano,
+      sph: sph, cyl: cyl, se: se, strong: strong, pow: pow, sev: sev, plano: plano,
+      mode: mode, plus: mode === "plus",
       load: load, pick: pick,
       autoPick: autoPick, manual: manual, autoThick: autoThick, thickDiff: thickDiff,
       designKey: designKey, design: design, designSub: designSub,
@@ -1445,7 +1456,7 @@
   // 최대 굴절력(s)과 난시(ac)를 기준으로 4단계 중 하나를 고른다.
   // 고글형(하이커브)은 커브·틸트·정점거리 보정이 필수라 항상 프리폼.
   function pickDesign(sph, cyl, frame, size) {
-    var s = Math.abs(sph + cyl);
+    var s = maxPower(sph, cyl);
     var ac = Math.abs(cyl);
     if (Math.abs(sph) < 0.25 && ac < 0.25) return "sph";  // 도수 0.00 = 설계 논외
     if (frame === "goggle") return "ff";
@@ -1462,7 +1473,7 @@
   }
 
   function sevOf(sph, cyl) {
-    var s = Math.abs(sph + cyl);
+    var s = maxPower(sph, cyl);
     var ac = Math.abs(cyl);
     if (s >= 9.0) return 3;
     if (s >= 6.0 || ac >= 2.0) return 2;
@@ -1530,7 +1541,7 @@
 
   /* 직접 선택한 굴절률 요약 문장 */
   function manualLine(r) {
-    var tw = r.sph > 0 ? "중심" : "테두리";
+    var tw = r.plus ? "중심" : "테두리";
     var cmp;
     if (r.prof.mode === "plano") {
       cmp = " 도수가 0.00이라 굴절률을 바꿔도 두께는 1.5mm 평면 단면으로 같습니다.";
@@ -1598,7 +1609,7 @@
     $("#nidxOut").innerHTML = r.pick + "<small>" + (r.manual ? "선택" : "추천") + "</small>";
     var nidxHint = document.getElementById("nidxHint");
     if (nidxHint) {
-      var tw2 = r.sph > 0 ? "중심" : "테두리";
+      var tw2 = r.plus ? "중심" : "테두리";
       var dx = r.thickDiff;
       if (r.prof.mode === "plano") {
         nidxHint.innerHTML = "도수가 0.00이라 굴절률을 바꿔도 두께는 <b>1.5mm</b>로 같습니다. 테 커브에 맞는 기본 렌즈면 충분합니다.";
@@ -1620,7 +1631,7 @@
     var line;
     if (r.manual) {
       line = manualLine(r);
-    } else if (r.sph > 0) {
+    } else if (r.plus) {
       line = "<b>" + yearLabel(r.sph) + "</b>(" + fmt(r.sph) + "D)입니다. 원시는 테두리가 아니라 <b>중심 두께</b>가 문제라, 얇은 렌즈보다 테 지름을 줄이는 쪽이 효과적입니다.";
     } else if (r.pick === "1.74") {
       var alt = (state.frame === "flat")
@@ -1643,13 +1654,13 @@
 
     // 게이지
     var lv = thicknessLevel(r.thickness);
-    $("#gaugeLabel").textContent = (r.sph > 0 ? "중심 두께 " : "테두리 두께 ") + lv.t;
+    $("#gaugeLabel").textContent = (r.plus ? "중심 두께 " : "테두리 두께 ") + lv.t;
     $("#gaugeFill").style.width = lv.p + "%";
 
     // 스탯
     $("#seVal").innerHTML = seTxt + "<small>D</small>";
-    $("#powVal").innerHTML = fmt(r.sph + r.cyl) + "<small>D</small>";
-    $("#thickKey").textContent = (r.sph > 0 ? "중심 두께" : "테두리 두께 (최대)");
+    $("#powVal").innerHTML = fmt(r.strong) + "<small>D</small>";
+    $("#thickKey").textContent = (r.plus ? "중심 두께" : "테두리 두께 (최대)");
     $("#thickVal").innerHTML = r.thickness.toFixed(1) + "<small>mm</small>";
     $("#fpdVal").innerHTML = r.fpd + "<small>mm</small>";
     $("#decKey").textContent = "편심량 d (" + (Math.abs(r.dec) < 0.05 ? "중심 일치" : (r.dec > 0 ? "코쪽·비측" : "귀쪽·이측")) + ")";
@@ -1666,10 +1677,10 @@
 
     // 왜 이 조합인가
     var why = [];
-    why.push("<b>등가도수 " + fmt(r.se) + "D · 최대 굴절력 " + fmt(r.sph + r.cyl) + "D</b> — " + yearLabel(r.sph) + " 구간입니다. 실제 두께는 등가도수가 아니라 가장 강한 경선(" + fmt(r.sph + r.cyl) + "D)이 결정하므로, 등가도수만 보면 두께를 과소평가하기 쉽습니다.");
-    why.push("브릿지 " + r.bridge + "mm · PD " + r.pd + "mm → FPD <span class='num'>" + r.fpd + "mm</span> · 편심 <span class='num'>" + sgnTxt(r.dec, 1) + "mm</span>(" + (Math.abs(r.dec) < 0.05 ? "중심" : (r.dec > 0 ? "코쪽·비측" : "귀쪽·이측")) + ")라서 광학중심에서 가장 먼 가장자리까지 <span class='num'>" + r.rmax.toFixed(1) + "mm</span>(A/2 + |d|)가 필요합니다. 필요한 렌즈 지름이 커질수록 사지타도 커져, 같은 도수에서도 작은 테(44mm) 대비 " + (r.sph > 0 ? "중심 두께" : "테두리 두께") + "가 약 <span class='num'>" + r.frameGain + "%</span> 늘어납니다(두께는 반지름의 <b>제곱</b>에 비례).");
+    why.push("<b>등가도수 " + fmt(r.se) + "D · 최대 굴절력 " + fmt(r.strong) + "D</b> — " + yearLabel(r.sph) + " 구간입니다. 실제 두께는 등가도수가 아니라 가장 강한 경선(" + fmt(r.strong) + "D)이 결정하므로, 등가도수만 보면 두께를 과소평가하기 쉽습니다.");
+    why.push("브릿지 " + r.bridge + "mm · PD " + r.pd + "mm → FPD <span class='num'>" + r.fpd + "mm</span> · 편심 <span class='num'>" + sgnTxt(r.dec, 1) + "mm</span>(" + (Math.abs(r.dec) < 0.05 ? "중심" : (r.dec > 0 ? "코쪽·비측" : "귀쪽·이측")) + ")라서 광학중심에서 가장 먼 가장자리까지 <span class='num'>" + r.rmax.toFixed(1) + "mm</span>(A/2 + |d|)가 필요합니다. 필요한 렌즈 지름이 커질수록 사지타도 커져, 같은 도수에서도 작은 테(44mm) 대비 " + (r.plus ? "중심 두께" : "테두리 두께") + "가 약 <span class='num'>" + r.frameGain + "%</span> 늘어납니다(두께는 반지름의 <b>제곱</b>에 비례).");
     if (r.manual) {
-      why.push("<b>" + r.pick + " 직접 선택</b> — 자동 추천은 <b>" + r.autoPick + "</b>이었습니다. 같은 도수·테 기준 " + (r.sph > 0 ? "중심" : "테두리") + " 두께가 <span class='num'>" + n1(r.autoThick) + "mm → " + n1(r.thickness) + "mm</span>로 바뀝니다. 아래 설계 추천은 굴절률과 무관하게 도수·테로 정해집니다.");
+      why.push("<b>" + r.pick + " 직접 선택</b> — 자동 추천은 <b>" + r.autoPick + "</b>이었습니다. 같은 도수·테 기준 " + (r.plus ? "중심" : "테두리") + " 두께가 <span class='num'>" + n1(r.autoThick) + "mm → " + n1(r.thickness) + "mm</span>로 바뀝니다. 아래 설계 추천은 굴절률과 무관하게 도수·테로 정해집니다.");
       why.push("<b>" + r.pick + "</b> 렌즈는 " + indexNote(r.pick) + (r.pick !== "1.56" && r.prof.mode !== "plano" ? " 1.56 대비 두께 약 <span class='num'>" + r.thinGain + "%</span> 얇습니다." : ""));
     } else if (r.pick === "1.74") {
       why.push("<b>1.74</b>는 1.56 대비 두께 약 <span class='num'>" + r.thinGain + "%</span> 감소. 다만 비중이 커서 무게 감소는 두께만큼 크지 않고, 가격이 크게 뜁니다. 두께가 실제로 문제일 때만 선택하세요.");
@@ -1842,7 +1853,7 @@
         : "평면형은 렌즈가 얇아 보이지만, 조립 후 나사·림 고정이 약해지기 쉬워 흔들림 점검이 필요합니다.");
       out.push("플랫바형은 코받침 없이 얹히는 모델이 많습니다. 코 높이와 미끄럼 방지 패드까지 함께 확인하세요.");
     }
-    if (r.sph > 0) {
+    if (r.plus) {
       out.push("원시는 테두리가 아니라 <b>중심 두께와 확대 왜곡</b>이 문제입니다. 작은 테 + 비구면이 정답에 가깝습니다.");
     }
     if (r.thickness >= 6) {
@@ -1865,7 +1876,7 @@
       items.push("<b>고커브 + 강한 난시</b>: 렌즈 회전 시 난시축이 어긋나 어지럼이 생깁니다. 축 고정 설계 여부를 반드시 확인하세요.");
     }
     if (r.sizeKey === "large" && r.pow >= 6) {
-      items.push("<b>오버사이즈 + 고도수</b>: " + (r.sph > 0 ? "중심 두께" : "테두리 두께") + "와 무게가 함께 급증합니다. 렌즈 지름이 작은 테로 바꾸는 것이 가장 확실한 해결책입니다.");
+      items.push("<b>오버사이즈 + 고도수</b>: " + (r.plus ? "중심 두께" : "테두리 두께") + "와 무게가 함께 급증합니다. 렌즈 지름이 작은 테로 바꾸는 것이 가장 확실한 해결책입니다.");
     }
     if (state.frame === "flat" && r.pow >= 5) {
       items.push("<b>플랫바 + 고도수</b>: 렌즈 가장자리가 테 밖으로 돌출될 수 있습니다. 림 두께가 있는 모델을 권합니다.");
@@ -1883,7 +1894,7 @@
       items.push("<b>편심 " + sgnTxt(r.dec, 1) + "mm</b>: FPD(" + r.fpd + "mm)와 PD(" + r.pd + "mm) 차이가 큽니다. 광학중심을 테 중심에서 " + Math.abs(r.dec).toFixed(1) + "mm " + (r.dec > 0 ? "코쪽(비측)" : "귀쪽(이측)") + "으로 옮겨야 해 렌즈 지름이 " + r.dia + "mm까지 커지고 테두리·무게가 늘어납니다. PD에 맞는 더 작은 테가 확실한 해법입니다.");
     }
     if (r.manual && r.pick !== r.autoPick && r.prof.mode !== "plano" && r.thickDiff > 0.02) {
-      items.push("<b>" + r.pick + " 직접 선택</b>: 자동 추천(" + r.autoPick + ")보다 " + (r.sph > 0 ? "중심" : "테두리") + "가 " + n1(r.thickDiff) + "mm 두꺼워집니다. 메탈테에서는 림 밖 노출이 커지니 뿔테나 한 단계 작은 테를 함께 검토하세요.");
+      items.push("<b>" + r.pick + " 직접 선택</b>: 자동 추천(" + r.autoPick + ")보다 " + (r.plus ? "중심" : "테두리") + "가 " + n1(r.thickDiff) + "mm 두꺼워집니다. 메탈테에서는 림 밖 노출이 커지니 뿔테나 한 단계 작은 테를 함께 검토하세요.");
     }
     if (!items.length) {
       items.push("특별한 제작 리스크는 낮은 조합입니다. 다만 실제 두께는 렌즈 블랭크 지름·가공 방식·테 형상에 따라 달라지니 매장에서 실물 샘플로 확인하세요.");
@@ -2074,7 +2085,7 @@
     var body = document.getElementById("cmpBody");
     if (!body) return;
     var mode = r.prof.mode;
-    var tw = r.sph > 0 ? "중심 두께" : "최대 테두리";
+    var tw = r.plus ? "중심 두께" : "최대 테두리";
     // 기준 구간(44·48·52·56mm) + 지금 고른 가로폭을 함께 비교
     var rows = [44, 48, 52, 56];
     if (rows.indexOf(r.sizeA) < 0) rows.push(r.sizeA);
@@ -2228,7 +2239,7 @@
   var PAGE_URL = location.origin + location.pathname;
   function shareText() {
     var r = compute();
-    return "내 도수로 렌즈 두께 10초 계산 — " + (r.sph > 0 ? "중심" : "테두리") + " " + n1(r.thickness) + "mm · 추천 " + r.pick + " (" + r.design + "). 안경 맞추기 전에 가족·친구 도수도 확인해 보세요.";
+    return "내 도수로 렌즈 두께 10초 계산 — " + (r.plus ? "중심" : "테두리") + " " + n1(r.thickness) + "mm · 추천 " + r.pick + " (" + r.design + "). 안경 맞추기 전에 가족·친구 도수도 확인해 보세요.";
   }
   function execCopy(text) {
     var ta = document.createElement("textarea");
@@ -2305,7 +2316,7 @@
     var ctx = canvas.getContext("2d");
     var r = compute();
     var lv = thicknessLevel(r.thickness);
-    var thickLabel = (r.sph > 0 ? "중심 두께 (추정)" : "테두리 두께 (추정)");
+    var thickLabel = (r.plus ? "중심 두께 (추정)" : "테두리 두께 (추정)");
     var thickTxt = n1(r.thickness) + "mm";
     var pickGauge = Math.max(0, Math.min(100, lv.p));
 
@@ -2399,7 +2410,7 @@
 
     setFont(ctx, "700", 24);
     ctx.fillStyle = "#8895a5";
-    ctx.fillText("가장 두꺼운 " + (r.sph > 0 ? "중심" : "가장자리") + " 기준 · 최대 " + n1(r.thickness) + "mm", R, 738);
+    ctx.fillText("가장 두꺼운 " + (r.plus ? "중심" : "가장자리") + " 기준 · 최대 " + n1(r.thickness) + "mm", R, 738);
 
     // 요약 박스
     ctx.fillStyle = "#f4f7fa";
