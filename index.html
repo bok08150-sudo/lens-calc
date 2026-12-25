@@ -17,7 +17,7 @@
 
 <!-- ================= 검색엔진 최적화(SEO) ================= -->
 <title>안경두께 비교 · 고도수 렌즈 압축 계산기 (1.67 vs 1.74 두께 차이)</title>
-<meta name="description" content="도수(SPH·CYL)와 안경테 크기·PD만 넣으면 1.56·1.60·1.67·1.74 굴절률별 테두리 두께를 mm로 비교합니다. 고도수 안경렌즈 압축이 필요한지, 1.67과 1.74 두께 차이가 얼마인지 10초 만에 확인하세요. 안경사 17년 실전 기준.">
+<meta name="description" content="도수(SPH·CYL)와 안경테 크기·PD만 넣으면 1.56·1.60·1.67·1.74 굴절률별 테두리 두께를 mm로 비교합니다. 고도수 안경렌즈 압축이 필요한지, 1.67과 1.74 두께 차이가 얼마인지 10초 만에 확인하세요. 안경사 실전 기준.">
 <meta name="keywords" content="안경두께 비교,안경렌즈 두께,1.67 1.74 두께 차이,1.67 1.74 두께,고도수 안경렌즈 압축,렌즈 압축 계산기,안경테 크기별 두께,안경테 두께 계산기,굴절률 비교,난시 렌즈 두께,안경렌즈 추천,PD 계산">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <meta name="googlebot" content="index,follow,max-image-preview:large">
@@ -654,6 +654,145 @@
     z-index:50;box-shadow:0 8px 24px -10px rgba(0,0,0,.5);
   }
   .toast.show{opacity:1;transform:translate(-50%,0)}
+  /* ============================================================
+     모드 탭(두께 계산 | 압축 단계 역산) + 역산 탭
+     - 기존 라이브 토큰(--brand, --line, --ink …)을 그대로 사용
+     ============================================================ */
+  .mode-wrap{margin-top:-58px}
+  .mode-tabs{
+    position:relative;z-index:4;
+    display:grid;grid-template-columns:1fr 1fr;gap:4px;
+    padding:4px;border-radius:16px;
+    background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);
+  }
+  .mode-tab{
+    appearance:none;-webkit-appearance:none;border:0;cursor:pointer;font:inherit;
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    min-height:44px;padding:10px 8px;border-radius:12px;background:transparent;color:var(--ink-2);
+    font-size:13.5px;font-weight:800;letter-spacing:-0.03em;line-height:1.2;white-space:nowrap;
+    transition:background .15s,color .15s,box-shadow .15s;
+  }
+  .mode-tab svg{width:16px;height:16px;flex:none}
+  .mode-tab:hover{background:#f4f8fd;color:#0b4a86}
+  .mode-tab[aria-selected="true"]{
+    background:linear-gradient(160deg,#0c3660 0%,#0f5ea8 68%,#1174ae 100%);
+    color:#fff;box-shadow:0 8px 18px -12px rgba(15,94,168,.85);
+  }
+  .mode-tab:focus-visible{outline:2px solid #9cc4e8;outline-offset:2px}
+  .mode-new{
+    padding:2px 5px;border-radius:999px;font-size:8.5px;font-weight:800;letter-spacing:.02em;
+    background:#e7f6f3;border:1px solid #bfe6df;color:#0e8a7d;
+  }
+  .mode-tab[aria-selected="true"] .mode-new{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.42);color:#fff}
+  .tab-panel[hidden],.block[hidden],.rev-warn[hidden]{display:none !important}
+  .mode-wrap .layout{margin-top:12px;padding-bottom:26px}
+  @media (min-width:600px){
+    .mode-tab{font-size:14.5px}
+  }
+  @media (min-width:980px){
+    .mode-wrap .layout{margin-top:14px;padding-bottom:34px}
+  }
+
+  /* ---------- 역산 입력 ---------- */
+  .seg2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .seg-opt{
+    position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    padding:8px 8px 9px;border:1.5px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;
+    text-align:center;transition:border-color .15s,background .15s,box-shadow .15s;
+  }
+  .seg-opt input{position:absolute;opacity:0;pointer-events:none}
+  .seg-opt span{font-size:13px;font-weight:800;letter-spacing:-0.03em;color:var(--ink);line-height:1.25}
+  .seg-opt small{font-size:10px;font-weight:600;color:var(--ink-3);letter-spacing:-0.02em;line-height:1.3}
+  .seg-opt:hover{border-color:#c7d2df}
+  .seg-opt:has(input:checked){border-color:var(--brand);background:#f6faff;box-shadow:0 0 0 3px rgba(15,94,168,.09)}
+  .seg-opt:has(input:checked) span{color:#0b4a86}
+  .seg-opt:has(input:focus-visible){outline:2px solid #9cc4e8;outline-offset:2px}
+
+  .value-wrap{
+    display:inline-flex;align-items:center;gap:3px;
+    padding:3px 9px 3px 4px;border-radius:10px;
+    background:var(--brand-soft);color:#0b4a86;white-space:nowrap;
+  }
+  .value-wrap small{font-size:11px;font-weight:700;opacity:.7}
+  .value-input{
+    width:70px;border:1px solid transparent;border-radius:8px;background:#fff;
+    padding:3px 6px;font:inherit;font-size:14.5px;font-weight:800;letter-spacing:-0.02em;
+    color:#0b4a86;text-align:right;font-variant-numeric:tabular-nums;
+  }
+  .value-input:focus{outline:2px solid #9cc4e8;outline-offset:1px;border-color:#9cc4e8}
+  .value-input::-webkit-outer-spin-button,.value-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .value-input[type=number]{-moz-appearance:textfield;appearance:textfield}
+
+  .rev-field{padding:12px 0;border-top:1px solid var(--line-2)}
+  .rev-field .field-head{margin-bottom:5px}
+  .rev-field input[type="range"]{height:32px}
+  .rev-field .step-row .step-btn{height:38px;min-width:54px}
+  .rev-field .step-row .step-btn b{font-size:11.5px}
+
+  .trow{display:flex;align-items:center;gap:8px}
+  .trow label{flex:none;width:26px;font-size:11px;font-weight:700;color:var(--ink-2)}
+  .trow input[type="range"]{height:30px}
+  .trow output{flex:none;width:44px;text-align:right;font-size:12px;font-weight:800;color:#0b4a86;font-variant-numeric:tabular-nums}
+
+  /* ---------- 역산 결과 ---------- */
+  .rev-nline{
+    display:flex;flex-wrap:wrap;gap:5px 18px;justify-content:space-between;
+    margin-top:13px;padding-top:11px;border-top:1px solid rgba(255,255,255,.18);
+  }
+  .rev-nline div{display:flex;align-items:baseline;gap:7px;min-width:0}
+  .rev-nline span{font-size:11px;font-weight:700;color:#cfe5f4;white-space:nowrap}
+  .rev-nline b{font-size:15px;font-weight:800;color:#fff;letter-spacing:-0.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .verdict-main strong.is-range{font-size:clamp(25px,7.2vw,36px);letter-spacing:-0.045em}
+
+  .rev-warn{padding:12px 16px;background:var(--warn-bg);border-bottom:1px solid var(--warn-line)}
+  @media (min-width:600px){ .rev-warn{padding:13px 22px} }
+  .rev-warn .rw-title{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--warn)}
+  .rev-warn .rw-title svg{width:15px;height:15px;flex:none}
+  .rev-warn ul{margin:4px 0 0;padding:0;list-style:none}
+  .rev-warn li{position:relative;padding-left:9px;font-size:12px;line-height:1.55;color:#7a4a12}
+  .rev-warn li + li{margin-top:2px}
+  .rev-warn li::before{content:"";position:absolute;left:0;top:8px;width:3px;height:3px;border-radius:50%;background:#b54708}
+
+  .rev-svg-wrap svg{display:block;width:100%;height:auto}
+  .rev-legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin:7px 0 0;font-size:10px;color:var(--ink-3);line-height:1.5}
+  .rev-legend span{display:inline-flex;align-items:center;gap:4px}
+  .rev-legend i{display:block;width:10px;height:10px;border-radius:3px;flex:none}
+  .rev-legend i.ln{width:14px;height:0;border-top:2px dashed #b54708;border-radius:0}
+  .rev-nscale{margin-top:12px;padding-top:9px;border-top:1px dashed var(--line)}
+  .rev-nscale-cap{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0;font-size:10.5px;font-weight:700;color:var(--ink-2)}
+  .rev-nscale-cap b{color:#0b4a86;font-weight:800}
+  .rev-nscale-cap span:last-child{color:var(--ink-3);font-weight:600}
+  #revNSvg svg{display:block;width:100%;height:auto;margin-top:2px}
+
+  .rev-cmp{margin-top:2px}
+  .rev-cmp .cmp-head,.rev-cmp .cmp-row{grid-template-columns:minmax(0,1fr) 44px 58px 62px}
+  .rev-cmp .cmp-row.is-near{background:#f6fafd}
+  .rev-cmp .cmp-row.is-near .cn,.rev-cmp .cmp-row.is-near .cv{color:#0b4a86}
+  .rev-pick{
+    display:inline-block;margin-left:4px;padding:1px 5px;border-radius:999px;
+    background:var(--brand);color:#fff;font-size:8.5px;font-weight:800;letter-spacing:0;vertical-align:1px;
+  }
+  .rev-pick.is-near{background:#8fb3d2}
+  @media (min-width:600px){
+    .rev-cmp .cmp-head,.rev-cmp .cmp-row{grid-template-columns:minmax(0,1fr) 60px 76px 82px}
+  }
+
+  .block ul.rev-caveat li{font-size:12px;line-height:1.58;margin-bottom:5px;padding-left:13px}
+  .block ul.rev-caveat li::before{top:7.5px;left:1px}
+  .rev-caveat-note{
+    margin:9px 0 0;padding:9px 11px;border-radius:10px;
+    background:#f7f9fc;border:1px solid var(--line-2);
+    font-size:11px;line-height:1.58;color:var(--ink-2);
+  }
+  .rev-caveat-note b{color:var(--ink)}
+  .rev-pill{
+    display:inline-flex;align-items:center;gap:6px;margin:10px 0 0;
+    padding:5px 10px 5px 8px;border-radius:999px;
+    background:#f4f8fd;border:1px dashed #bdd4ea;
+    font-size:10.5px;font-weight:700;color:#4a6b8a;letter-spacing:-0.02em;line-height:1.45;
+  }
+  .rev-pill svg{width:13px;height:13px;flex:none}
+
 </style>
 
 <!-- 구조화 데이터: 웹앱 + FAQ (구글 리치 결과) -->
@@ -727,7 +866,7 @@
         <circle cx="6.5" cy="14" r="3.5"/><circle cx="17.5" cy="14" r="3.5"/>
         <path d="M10 13.4c.6-.7 3.4-.7 4 0"/><path d="M3 13.4 4.2 7.2h2.3"/><path d="M21 13.4 19.8 7.2h-2.3"/>
       </svg>
-      안경사 17년 실전 기준
+      안경사 실전 기준
     </p>
     <h1>10초 렌즈 압축 &amp; <span>안경테 추천</span> 계산기</h1>
     <p>도수와 안경테 크기만 넣으면 <b>안경두께 비교(mm)</b>와 추천 굴절률(1.67 vs 1.74), 설계 4단계를 바로 정리해 드립니다.</p>
@@ -735,7 +874,21 @@
 </header>
 
 <main class="wrap">
-  <div class="layout">
+  <div class="mode-wrap">
+    <div class="mode-tabs" role="tablist" aria-label="계산 모드 전환">
+      <button type="button" class="mode-tab" id="tabForward" role="tab" aria-selected="true" aria-controls="panelForward" tabindex="0">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="19" height="4.2" rx="2.1"/><rect x="2.5" y="12.8" width="19" height="4.2" rx="2.1"/><path d="M7 9.1h.01M7 14.9h.01"/></svg>
+        두께 계산
+      </button>
+      <button type="button" class="mode-tab" id="tabReverse" role="tab" aria-selected="false" aria-controls="panelReverse" tabindex="-1">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15v-4M12 15V7M16 15v-6"/><path d="M7 5l12 0"/><path d="M15.5 3 17 5l-1.5 2"/></svg>
+        압축 단계 역산
+        <span class="mode-new">NEW</span>
+      </button>
+    </div>
+
+    <div class="tab-panel" id="panelForward" role="tabpanel" aria-labelledby="tabForward">
+      <div class="layout">
 
     <!-- ================= 입력 ================= -->
     <section class="panel" aria-labelledby="inputTitle">
@@ -751,11 +904,11 @@
             <label for="sph">근시 · 원시 도수 (SPH)</label>
             <span class="label-sub">안경 처방전의 SPH 값</span>
           </div>
-          <output class="value-box" id="sphOut" for="sph">-6.00<small>D</small></output>
+          <output class="value-box" id="sphOut" for="sph">-4.00<small>D</small></output>
         </div>
         <div class="step-row">
           <button type="button" class="step-btn" data-step="sph" data-dir="-1" aria-label="SPH 도수 0.25D 낮추기"><b>−0.25</b><small>D</small></button>
-          <input type="range" id="sph" min="-12" max="6" step="0.25" value="-6" aria-describedby="sphScale">
+          <input type="range" id="sph" min="-12" max="6" step="0.25" value="-4" aria-describedby="sphScale">
           <button type="button" class="step-btn" data-step="sph" data-dir="1" aria-label="SPH 도수 0.25D 높이기"><b>+0.25</b><small>D</small></button>
         </div>
         <div class="scale-row" id="sphScale"><span>← 고도근시 -12.00</span><span>원시 +6.00 →</span></div>
@@ -782,11 +935,11 @@
             <label for="cyl">난시 도수 (CYL)</label>
             <span class="label-sub">난시가 없으면 0.00</span>
           </div>
-          <output class="value-box" id="cylOut" for="cyl">-1.25<small>D</small></output>
+          <output class="value-box" id="cylOut" for="cyl">-1.00<small>D</small></output>
         </div>
         <div class="step-row">
           <button type="button" class="step-btn" data-step="cyl" data-dir="-1" aria-label="CYL 난시 도수 0.25D 강하게(마이너스 방향)"><b>−0.25</b><small>D</small></button>
-          <input type="range" id="cyl" min="-4" max="0" step="0.25" value="-1.25" aria-describedby="cylScale">
+          <input type="range" id="cyl" min="-4" max="0" step="0.25" value="-1" aria-describedby="cylScale">
           <button type="button" class="step-btn" data-step="cyl" data-dir="1" aria-label="CYL 난시 도수 0.25D 약하게(0.00 방향)"><b>+0.25</b><small>D</small></button>
         </div>
         <div class="scale-row" id="cylScale"><span>← -4.00 (강한 난시)</span><span>0.00 난시 없음 →</span></div>
@@ -874,11 +1027,11 @@
               <label for="pd">PD (동공간거리)</label>
               <span class="label-sub">처방전 양안 PD · 1mm 단위</span>
             </div>
-            <output class="value-box" id="pdOut" for="pd">63<small>mm</small></output>
+            <output class="value-box" id="pdOut" for="pd">64<small>mm</small></output>
           </div>
           <div class="step-row">
             <button type="button" class="step-btn" data-step="pd" data-dir="-1" aria-label="PD 1mm 줄이기"><b>−1</b><small>mm</small></button>
-            <input type="range" id="pd" min="56" max="74" step="1" value="63" aria-describedby="pdScale">
+            <input type="range" id="pd" min="56" max="74" step="1" value="64" aria-describedby="pdScale">
             <button type="button" class="step-btn" data-step="pd" data-dir="1" aria-label="PD 1mm 늘리기"><b>+1</b><small>mm</small></button>
           </div>
           <div class="scale-row" id="pdScale"><span>← 56mm 좁은 편</span><span>넓은 편 74mm →</span></div>
@@ -890,7 +1043,7 @@
             <button type="button" class="chip" data-pd="66">66</button>
             <button type="button" class="chip" data-pd="68">68</button>
           </div>
-          <p class="pd-hint">편심량 <b>d = (FPD − PD) ÷ 2</b>, FPD는 <b>렌즈 폭 + 브릿지 <span id="pdHintBridge">18mm</span></b>입니다. PD가 FPD보다 짧으면(d &gt; 0) 동공이 렌즈 기하학적 중심보다 코쪽에 있으므로 광학중심도 테 중심보다 <b>코쪽(비측)</b>으로 옮겨집니다. 그만큼 광학중심에서 멀어지는 <b>귀쪽(이측)</b> 가장자리가 근시렌즈에서 더 두꺼워지고, 원시렌즈는 광학중심에 가까운 코쪽 가장자리가 두꺼워집니다. PD가 FPD보다 길면 반대로 광학중심이 귀쪽(이측)으로 옮겨집니다.</p>
+          <p class="pd-hint">편심량 <b>d = (FPD − PD) ÷ 2</b>, FPD는 <b>렌즈 폭 + 브릿지 <span id="pdHintBridge">20mm</span></b>입니다. PD가 FPD보다 짧으면(d &gt; 0) 동공이 렌즈 기하학적 중심보다 코쪽에 있으므로 광학중심도 테 중심보다 <b>코쪽(비측)</b>으로 옮겨집니다. 그만큼 광학중심에서 멀어지는 <b>귀쪽(이측)</b> 가장자리가 근시렌즈에서 더 두꺼워지고, 원시렌즈는 광학중심에 가까운 코쪽 가장자리가 두꺼워집니다. PD가 FPD보다 길면 반대로 광학중심이 귀쪽(이측)으로 옮겨집니다.</p>
         </div>
       </div>
 
@@ -901,11 +1054,11 @@
             <label for="bridge">브릿지 사이즈 (DBL)</label>
             <span class="label-sub">렌즈 사이 다리 폭 · 14~24mm, 1mm 단위</span>
           </div>
-          <output class="value-box" id="bridgeOut" for="bridge">18<small>mm</small></output>
+          <output class="value-box" id="bridgeOut" for="bridge">20<small>mm</small></output>
         </div>
         <div class="step-row">
           <button type="button" class="step-btn" data-step="bridge" data-dir="-1" aria-label="브릿지 1mm 줄이기"><b>−1</b><small>mm</small></button>
-          <input type="range" id="bridge" min="14" max="24" step="1" value="18" aria-describedby="bridgeScale">
+          <input type="range" id="bridge" min="14" max="24" step="1" value="20" aria-describedby="bridgeScale">
           <button type="button" class="step-btn" data-step="bridge" data-dir="1" aria-label="브릿지 1mm 늘리기"><b>+1</b><small>mm</small></button>
         </div>
         <div class="scale-row" id="bridgeScale"><span>← 14mm 좁은 편</span><span>넓은 편 24mm →</span></div>
@@ -1093,7 +1246,7 @@
       <!-- ================= 렌즈 관리용품 (쿠팡 파트너스) — 결과 바로 아래 ================= -->
       <div class="block partner-block" id="partnerBlock">
         <h3>이 렌즈, 이렇게 쓰면 오래 갑니다</h3>
-        <p class="partner-sub">17년 현장에서 가장 많이 권한 관리용품 3가지입니다. 지금 결과의 테 크기·두께와 함께 보세요.</p>
+        <p class="partner-sub">현장에서 가장 많이 권한 관리용품 3가지입니다. 지금 결과의 테 크기·두께와 함께 보세요.</p>
 
         <!--
           =====================================================================
@@ -1219,6 +1372,245 @@
 
       <p class="disclaimer">※ 이 계산기는 안경원 정밀 검안·조제 전 <b>참고용</b>입니다. 실제 처방은 검안 결과와 착용 습관, 테 피팅에 따라 달라집니다.</p>
     </section>
+      </div>
+    </div>
+
+    <!-- ================= 역산 모드 (압축 단계 역산) ================= -->
+    <div class="tab-panel" id="panelReverse" role="tabpanel" aria-labelledby="tabReverse" hidden>
+      <div class="layout">
+
+        <!-- ---------- 역산 입력 ---------- -->
+        <section class="panel" aria-labelledby="revInputTitle">
+          <div class="panel-title">
+            <h2 id="revInputTitle">압축 단계 역산 입력</h2>
+            <span>실측 두께로 굴절률 추정</span>
+          </div>
+
+          <!-- 시력 타입 -->
+          <div class="field rev-field">
+            <div class="field-head">
+              <div>
+                <span class="label" id="revTypeLabel">시력 타입</span>
+                <span class="label-sub" id="revTypeSub">실측 두께는 가장자리(테두리)에서 잽니다</span>
+              </div>
+              <output class="value-box" id="revTypeOut">근시<small>가장자리</small></output>
+            </div>
+            <div class="seg2" role="radiogroup" aria-labelledby="revTypeLabel">
+              <label class="seg-opt">
+                <input type="radio" name="revType" value="minus" checked>
+                <span>근시</span>
+                <small>가장자리 두께</small>
+              </label>
+              <label class="seg-opt">
+                <input type="radio" name="revType" value="plus">
+                <span>원시</span>
+                <small>중심 두께</small>
+              </label>
+            </div>
+          </div>
+
+          <!-- SPH -->
+          <div class="field rev-field">
+            <div class="field-head">
+              <div>
+                <label for="rSph">근시 · 원시 도수 (SPH)</label>
+                <span class="label-sub">처방전 SPH 값 · 0.25D 단위</span>
+              </div>
+              <output class="value-box" id="rSphOut" for="rSph">-4.00<small>D</small></output>
+            </div>
+            <div class="step-row">
+              <input type="range" id="rSph" data-fwd="sph" min="-12" max="6" step="0.25" value="-4" aria-label="SPH 도수">
+            </div>
+          </div>
+
+          <!-- CYL -->
+          <div class="field rev-field">
+            <div class="field-head">
+              <div>
+                <label for="rCyl">난시 도수 (CYL)</label>
+                <span class="label-sub">난시가 없으면 0.00</span>
+              </div>
+              <output class="value-box" id="rCylOut" for="rCyl">-1.00<small>D</small></output>
+            </div>
+            <div class="step-row">
+              <input type="range" id="rCyl" data-fwd="cyl" min="-4" max="0" step="0.25" value="-1" aria-label="CYL 난시 도수">
+            </div>
+          </div>
+
+          <!-- 실측 두께 -->
+          <div class="field rev-field">
+            <div class="field-head">
+              <div>
+                <label for="rThick">실측 두께 <span id="revThickWhere">· 가장자리</span></label>
+                <span class="label-sub">가장 두꺼운 지점 · 0.05mm 단위</span>
+              </div>
+              <span class="value-wrap">
+                <input class="value-input" id="rThick" type="number" inputmode="decimal" min="0.5" max="12" step="0.05" value="3.60" aria-label="실측 두께(mm)">
+                <small>mm</small>
+              </span>
+            </div>
+            <div class="step-row">
+              <button type="button" class="step-btn" id="thickMinus" aria-label="실측 두께 0.05mm 줄이기"><b>−0.05</b></button>
+              <input type="range" id="rThickRange" min="0.5" max="10" step="0.05" value="3.6" aria-label="실측 두께 슬라이더(mm)">
+              <button type="button" class="step-btn" id="thickPlus" aria-label="실측 두께 0.05mm 늘리기"><b>+0.05</b></button>
+            </div>
+          </div>
+
+          <!-- 테 가로폭(A) -->
+          <div class="field rev-field">
+            <div class="field-head">
+              <div>
+                <label for="rLens">테 가로폭 (A)</label>
+                <span class="label-sub">렌즈 한쪽 가로폭 · 40~64mm, 1mm 단위</span>
+              </div>
+              <output class="value-box" id="rLensOut" for="rLens">50<small>mm</small></output>
+            </div>
+            <div class="step-row">
+              <input type="range" id="rLens" data-fwd="lens" min="40" max="64" step="1" value="50" aria-label="테 가로폭 A(mm)">
+            </div>
+          </div>
+
+          <!-- 브릿지(DBL) -->
+          <div class="field rev-field">
+            <div class="field-head">
+              <div>
+                <label for="rBridge">브릿지 (DBL)</label>
+                <span class="label-sub">렌즈 사이 폭 · 14~24mm, 1mm 단위</span>
+              </div>
+              <output class="value-box" id="rBridgeOut" for="rBridge">20<small>mm</small></output>
+            </div>
+            <div class="step-row">
+              <input type="range" id="rBridge" data-fwd="bridge" min="14" max="24" step="1" value="20" aria-label="브릿지 DBL(mm)">
+            </div>
+          </div>
+
+          <!-- PD -->
+          <div class="field rev-field">
+            <div class="field-head">
+              <div>
+                <label for="rPd">PD (동공간거리)</label>
+                <span class="label-sub">처방전 양안 PD · 1mm 단위</span>
+              </div>
+              <output class="value-box" id="rPdOut" for="rPd">64<small>mm</small></output>
+            </div>
+            <div class="step-row">
+              <input type="range" id="rPd" data-fwd="pd" min="56" max="74" step="1" value="64" aria-label="PD(mm)">
+            </div>
+          </div>
+
+          <!-- 최소 두께 범위 -->
+          <div class="field rev-field">
+            <div class="field-head">
+              <div>
+                <span class="label" id="tRangeLabel">최소 두께 범위</span>
+                <span class="label-sub" id="tRangeSub">가장 얇은 부분(근시=중심)의 가정 범위</span>
+              </div>
+              <output class="value-box" id="tRangeOut">1.00~1.20<small>mm</small></output>
+            </div>
+            <div class="trow">
+              <label for="tLow">최소</label>
+              <input type="range" id="tLow" min="1" max="1.5" step="0.05" value="1">
+              <output id="tLowOut" for="tLow">1.00</output>
+            </div>
+            <div class="trow">
+              <label for="tHigh">최대</label>
+              <input type="range" id="tHigh" min="1" max="1.5" step="0.05" value="1.2">
+              <output id="tHighOut" for="tHigh">1.20</output>
+            </div>
+            <p class="pd-hint">최소 두께 <b>t<sub>low</sub> ~ t<sub>high</sub></b>의 가운데 <b id="tMidHint">1.10mm</b>로 대표 굴절률을, 양 끝값으로 신뢰 범위를 계산합니다. 슬라이더를 움직이면 결과가 바로 바뀝니다.</p>
+          </div>
+        </section>
+
+        <!-- ---------- 역산 결과 ---------- -->
+        <section class="panel results" id="revResults" aria-labelledby="revResultTitle" aria-live="polite">
+          <h2 id="revResultTitle" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">압축 단계 역산 결과</h2>
+
+          <div class="verdict">
+            <div class="verdict-top">
+              <span class="tag" id="revTag">추정 최유력 단계</span>
+              <span class="badge" id="revBadge">—</span>
+            </div>
+            <div class="verdict-main">
+              <strong id="revStage">—</strong>
+              <div class="vm-side">
+                <b id="revStageName">—</b>
+                <span id="revStageSub">—</span>
+              </div>
+            </div>
+            <p id="revVerdictLine">계산 중…</p>
+            <div class="rev-nline">
+              <div><span>추정 굴절률 n</span><b id="revNVal">—</b></div>
+              <div><span>신뢰 범위</span><b id="revNRange">—</b></div>
+            </div>
+          </div>
+
+          <div class="rev-warn" id="revWarn" role="alert" hidden>
+            <div class="rw-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 9v5"/><path d="M12 17.2v.1"/></svg>
+              측정값 · 최소 두께 범위 확인
+            </div>
+            <ul id="revWarnList"></ul>
+          </div>
+
+          <div class="stats" id="revStats">
+            <div class="stat"><span class="k">최대 굴절력 (강한 경선)</span><span class="v" id="rvP">—</span></div>
+            <div class="stat"><span class="k">유효 반지름 r (A/2+|d|)</span><span class="v" id="rvR">—</span></div>
+            <div class="stat"><span class="k">FPD · 편심 d</span><span class="v" id="rvFpd">—</span></div>
+            <div class="stat"><span class="k">등가구면도수 SE</span><span class="v" id="rvSe">—</span></div>
+            <div class="stat"><span class="k">최소 두께 가정 (가운데)</span><span class="v" id="rvT">—</span></div>
+            <div class="stat"><span class="k">1·2위 오차 차 (경계 0.22)</span><span class="v" id="rvGap">—</span></div>
+          </div>
+
+          <div class="block" id="revChartBlock">
+            <h3>단계별 예상 두께 비교</h3>
+            <p class="sc-intro" id="revChartIntro">—</p>
+            <div class="rev-svg-wrap" id="revChartWrap"></div>
+            <div class="rev-legend">
+              <span><i style="background:#0f5ea8"></i> 최근접 단계</span>
+              <span><i style="background:#c9d8e8"></i> 다른 단계</span>
+              <span><i class="ln"></i> 실측 두께 기준선</span>
+            </div>
+            <div class="rev-nscale" id="revNScaleWrap">
+              <p class="rev-nscale-cap"><span>추정 굴절률 위치 <b id="revNMidCap">—</b></span><span>파란 띠 = 신뢰 범위</span></p>
+              <div id="revNSvg"></div>
+            </div>
+          </div>
+
+          <div class="block" id="revTableBlock">
+            <h3>상용 4단계 비교</h3>
+            <p class="dc-intro" id="revTableIntro">—</p>
+            <div class="cmp rev-cmp" id="revTable"></div>
+            <p class="cmp-note">예상 두께 = 최소 두께(가운데값) + 사지타 <b>P·r² / (2000·(n−1))</b>. <b>예상 − 실측</b>이 0에 가까울수록 그 단계일 가능성이 큽니다.</p>
+          </div>
+
+          <div class="block" id="revCaveatBlock">
+            <h3>측정 · 해석 시 주의</h3>
+            <ul class="rev-caveat">
+              <li><b>비구면 · 양면비구면(AS·DAS) 왜곡</b> — 이 식은 구면 사지타 기준이라, 주변부를 얇게 깎은 비구면 렌즈는 실제보다 높은 단계(예: 1.60을 1.67)로 과대 추정될 수 있습니다.</li>
+              <li><b>테 홈 가림(0.5~1.2mm)</b> — 렌즈를 빼지 않고 테 밖으로 보이는 두께만 재면 림에 물린 두께가 빠져 실제보다 높게 나옵니다.</li>
+              <li><b>난시축 최대 두께 위치</b> — 난시가 있으면 최후육부가 귀쪽이 아니라 사축·상하단일 수 있으니 둘레를 돌며 가장 두꺼운 곳을 재세요.</li>
+              <li><b>제조사 · 가공 편차</b> — 최소 두께 규격이 달라 범위를 넓히면 추정값이 흔들립니다. 확정은 <b>정밀 측정기(렌즈미터 · 마이크로미터)</b>와 가공 데이터 조회로 확인하세요.</li>
+            </ul>
+            <p class="rev-caveat-note">본 도구의 역산 결과는 <b>기하학적 추정치</b>입니다. 확정 규격은 안경원의 정밀 측정기(렌즈미터 · 마이크로미터 게이지) 및 가공 데이터 조회로 확인하세요.</p>
+            <p class="rev-pill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2.5"/><circle cx="12" cy="13.5" r="3.2"/><path d="M8.5 7 10 4.5h4L15.5 7"/></svg>
+              자가 없을 때: 추후 사진 + 신용카드(85.6mm) 2점 보정 추가 가능
+            </p>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn primary" id="revCopyBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>
+              결과 복사
+            </button>
+            <button type="button" class="btn" id="revResetBtn">초기화</button>
+          </div>
+
+          <p class="disclaimer">※ 이 계산기는 안경원 정밀 검안·조제 전 <b>참고용</b>입니다. 실제 처방은 검안 결과와 착용 습관, 테 피팅에 따라 달라집니다.</p>
+        </section>
+
+      </div>
+    </div>
   </div>
 
   <!-- ================= 자주 묻는 질문 (검색 유입용 본문) ================= -->
@@ -1267,7 +1659,7 @@
 
   /* ---------------- 기준 데이터 ---------------- */
   // 브릿지 폭 기본값(mm) — 사용자가 14~24mm에서 고르면 state.bridge로 대체됨. FPD = 렌즈 폭 + 브릿지
-  var BRIDGE = 18;
+  var BRIDGE = 20;
   // 테 크기: 렌즈 가로폭(mm) — 3구간은 빠른 선택용 기본값
   var SIZES = {
     small:  { label: "작음", lens: 44, cmp: "작은 테" },
@@ -1307,8 +1699,8 @@
   };
   var DESIGN_ORDER = ["sph", "as", "das", "ff"];
 
-  var state = { sph: -6, cyl: -1.25, frame: "normal", lens: LENS_DEFAULT, pd: 63, bridge: BRIDGE, index: "auto" };
-  var DEFAULT = { sph: -6, cyl: -1.25, frame: "normal", lens: LENS_DEFAULT, pd: 63, bridge: BRIDGE, index: "auto" };
+  var state = { sph: -4, cyl: -1, frame: "normal", lens: LENS_DEFAULT, pd: 64, bridge: BRIDGE, index: "auto" };
+  var DEFAULT = { sph: -4, cyl: -1, frame: "normal", lens: LENS_DEFAULT, pd: 64, bridge: BRIDGE, index: "auto" };
 
   var $ = function (sel) { return document.querySelector(sel); };
 
@@ -1724,6 +2116,9 @@
 
     // 0.25D 스텝 버튼 경계 상태
     syncStepButtons();
+
+    // 정방향 입력이 바뀌면 역산 탭도 실시간 동기화
+    if (window.__revSync) window.__revSync();
   }
 
   function designReason(r) {
@@ -2347,7 +2742,7 @@
     ctx.textBaseline = "alphabetic";
     setFont(ctx, "800", 28);
     ctx.fillStyle = "#9fc6e2";
-    ctx.fillText("안경사 17년 실전 기준 · 10초 렌즈 압축 계산기", 72, 120);
+    ctx.fillText("안경사 실전 기준 · 10초 렌즈 압축 계산기", 72, 120);
 
     ctx.fillStyle = "#ffffff";
     fitSize(ctx, "내 렌즈, 이 정도 두께래요", 936, "800", 72);
@@ -2456,9 +2851,9 @@
     ctx.fillText("bok08150-sudo.github.io/lens-calc/", 72, 1258);
 
     ctx.textAlign = "right";
-    fitSize(ctx, "17년차 안경사 계산기", 280, "800", 28);
+    fitSize(ctx, "안경 렌즈 계산기", 280, "800", 28);
     ctx.fillStyle = "#cfe5f4";
-    ctx.fillText("17년차 안경사 계산기", 1008, 1258);
+    ctx.fillText("안경 렌즈 계산기", 1008, 1258);
 
     setFont(ctx, "700", 23);
     ctx.fillStyle = "#7fa5c2";
@@ -2567,5 +2962,546 @@
   render();
 })();
 </script>
+
+<!-- ================= 압축 단계 역산 탭 스크립트 ================= -->
+<script>
+(function () {
+  "use strict";
+
+  /* 상용 굴절률 상수 (문서 3-다 기준) */
+  var STAGES = [
+    { key: "1.56", n: 1.561, abbe: 36, name: "중굴절",     note: "보급형 표준" },
+    { key: "1.60", n: 1.597, abbe: 41, name: "고굴절",     note: "인장강도 · 무테 적합" },
+    { key: "1.67", n: 1.665, abbe: 32, name: "초고굴절",   note: "중·고도 근시 표준" },
+    { key: "1.74", n: 1.738, abbe: 33, name: "극초고굴절", note: "플라스틱 최고 굴절률" }
+  ];
+  var BRAND = "#0f5ea8", BRAND_DEEP = "#0b4a86", WARN = "#b54708";
+  var SVG_NS = "http://www.w3.org/2000/svg";
+
+  /* 최소 두께 슬라이더 트랙(문서: 근시 1.0~1.5mm / 원시 1.0~1.2mm)과 기본 선택 범위 */
+  var T_TRACK = { minus: { min: 1.00, max: 1.50 }, plus: { min: 1.00, max: 1.20 } };
+  var T_DEFAULT = { minus: [1.00, 1.20], plus: [1.00, 1.20] };
+  var DEF = { sph: -4, cyl: -1, lens: 50, bridge: 20, pd: 64, type: "minus", thick: 3.60 };
+
+  function $(id) { return document.getElementById(id); }
+  function round2(v) { return Math.round(v * 100) / 100; }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function fmtD(v) {
+    if (Math.abs(v) < 0.0001) return "0.00";
+    return (v > 0 ? "+" : "-") + Math.abs(v).toFixed(2);
+  }
+  function sgn(v, d) { /* +0.16 / −0.99 */
+    var dd = (d === undefined) ? 2 : d;
+    if (Math.abs(v) < Math.pow(10, -dd) / 2) return (0).toFixed(dd);
+    return (v > 0 ? "+" : "−") + Math.abs(v).toFixed(dd);
+  }
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  function ega(numStr) { /* 끝자리에 맞는 이/가 */
+    var last = String(numStr).slice(-1);
+    return ("013678".indexOf(last) >= 0) ? "이" : "가";
+  }
+
+  var fwd = { sph: $("sph"), cyl: $("cyl"), lens: $("lens"), bridge: $("bridge"), pd: $("pd") };
+  var el = {
+    rSph: $("rSph"), rCyl: $("rCyl"), rLens: $("rLens"), rBridge: $("rBridge"), rPd: $("rPd"),
+    rThick: $("rThick"), rThickRange: $("rThickRange"),
+    rSphOut: $("rSphOut"), rCylOut: $("rCylOut"), rLensOut: $("rLensOut"),
+    rBridgeOut: $("rBridgeOut"), rPdOut: $("rPdOut"),
+    tLow: $("tLow"), tHigh: $("tHigh"), tLowOut: $("tLowOut"), tHighOut: $("tHighOut"),
+    tRangeOut: $("tRangeOut"), tMidHint: $("tMidHint"), tRangeSub: $("tRangeSub"),
+    revTypeOut: $("revTypeOut"), revTypeSub: $("revTypeSub"), revThickWhere: $("revThickWhere")
+  };
+
+  var rev = { type: "minus", thick: 3.60, tLow: 1.00, tHigh: 1.20 };
+  var last = null;
+  var toastTimer = null;
+
+  /* ---------------- 계산 ---------------- */
+  function readShared() {
+    return {
+      sph: parseFloat(fwd.sph.value),
+      cyl: parseFloat(fwd.cyl.value),
+      A: parseInt(fwd.lens.value, 10),
+      bridge: parseInt(fwd.bridge.value, 10),
+      pd: parseInt(fwd.pd.value, 10)
+    };
+  }
+
+  function compute() {
+    var s = readShared();
+    var fpd = s.A + s.bridge;
+    var d = (fpd - s.pd) / 2;
+    var r = s.A / 2 + Math.abs(d);
+    var P = Math.max(Math.abs(s.sph), Math.abs(s.sph + s.cyl));
+    var se = s.sph + s.cyl / 2;
+    var tMid = (rev.tLow + rev.tHigh) / 2;
+    var measured = rev.thick;
+    var K = P * r * r;
+
+    var out = {
+      sph: s.sph, cyl: s.cyl, A: s.A, bridge: s.bridge, pd: s.pd, type: rev.type,
+      fpd: fpd, d: d, r: r, P: P, se: se,
+      tLow: rev.tLow, tHigh: rev.tHigh, tMid: tMid, measured: measured,
+      nMid: null, nMin: null, nMax: null,
+      rows: [], best: null, second: null, gap: null, boundary: false,
+      warnings: [], validN: false, canCalc: false
+    };
+
+    if (P <= 0) {
+      out.warnings.push("합산 도수가 0.00D라 굴절률을 역산할 수 없습니다. SPH·CYL을 확인해 주세요.");
+    }
+    if (measured <= tMid) {
+      out.warnings.push("실측 두께(" + measured.toFixed(2) + "mm)가 가정한 최소 두께(" + tMid.toFixed(2) +
+        "mm) 이하입니다. 실측값이나 최소 두께 범위를 다시 확인해 주세요.");
+    }
+    out.canCalc = (P > 0) && (measured > tMid);
+    if (!out.canCalc) return out;
+
+    /* n = 1 + P·r² / (2000·(measured − t)) , t = t_low ~ t_high */
+    out.nMid = 1 + K / (2000 * (measured - tMid));
+    var nAtLow = 1 + K / (2000 * (measured - rev.tLow));
+    var nAtHigh = 1 + K / (2000 * (measured - rev.tHigh));
+    out.nMin = Math.min(nAtLow, nAtHigh);
+    out.nMax = Math.max(nAtLow, nAtHigh);
+    out.validN = !(out.nMid < 1.50 || out.nMid > 1.82);
+    if (!out.validN) {
+      out.warnings.push("추정 굴절률 n " + out.nMid.toFixed(2) + "" + ega(out.nMid.toFixed(2)) +
+        " 상용 범위(1.50~1.82)를 벗어났습니다. 측정값 또는 최소 두께 범위를 재확인해 주세요.");
+    }
+
+    /* 단계별 예상 두께 = t_mid + P·r² / (2000·(n−1)) */
+    out.rows = STAGES.map(function (st) {
+      var sag = K / (2000 * (st.n - 1));
+      var exp = tMid + sag;
+      var diff = exp - measured;      /* 예상 − 실측 */
+      return {
+        key: st.key, n: st.n, abbe: st.abbe, name: st.name, note: st.note,
+        sag: sag, exp: exp, diff: diff, absErr: Math.abs(diff)
+      };
+    });
+    var sorted = out.rows.slice().sort(function (a, b) { return a.absErr - b.absErr; });
+    out.best = sorted[0];
+    out.second = sorted[1];
+    out.gap = out.second.absErr - out.best.absErr;
+    out.boundary = out.gap <= 0.22;
+    return out;
+  }
+
+  /* ---------------- SVG: 단계별 예상 두께 막대 + 실측 기준선 ---------------- */
+  function buildBarSvg(r) {
+    var W = 360, H = 186;
+    var left = 50, right = 286, top = 30, barH = 20, barGap = 13;
+    var maxVal = r.measured;
+    r.rows.forEach(function (row) { maxVal = Math.max(maxVal, row.exp); });
+
+    var steps = [0.5, 1, 2, 5];
+    var step = steps[steps.length - 1];
+    for (var i = 0; i < steps.length; i++) {
+      if (maxVal / steps[i] <= 4.6) { step = steps[i]; break; }
+    }
+    var xMax = Math.ceil(maxVal / step) * step;
+    if (xMax < maxVal * 1.03) xMax += step;
+    function sx(v) { return left + (v / xMax) * (right - left); }
+
+    var o = [];
+    o.push('<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="상용 4단계 예상 두께 막대 그래프. 실측 ' +
+      r.measured.toFixed(2) + 'mm 기준선, 최근접 ' + r.best.key + ' 단계." xmlns="' + SVG_NS + '">');
+
+    for (var t = 0; t <= xMax + 1e-9; t += step) {
+      var gx = sx(t);
+      o.push('<line x1="' + gx.toFixed(1) + '" y1="22" x2="' + gx.toFixed(1) + '" y2="158" stroke="' +
+        (t === 0 ? '#cfd8e3' : '#edf1f5') + '" stroke-width="1"/>');
+      o.push('<text x="' + gx.toFixed(1) + '" y="171" text-anchor="middle" font-size="8.5" font-weight="600" fill="#8b95a5">' +
+        (step < 1 ? t.toFixed(1) : String(Math.round(t))) + '</text>');
+    }
+    o.push('<text x="' + (W - 4) + '" y="171" text-anchor="end" font-size="8.5" font-weight="600" fill="#8b95a5">mm</text>');
+
+    var mx = sx(r.measured);
+    r.rows.forEach(function (row, idx) {
+      var y = top + idx * (barH + barGap);
+      var isBest = (row.key === r.best.key);
+      var isNear = r.boundary && (row.key === r.second.key);
+      var fill = isBest ? BRAND : (isNear ? '#6fa3d1' : '#c9d8e8');
+      var bw = Math.max(2, sx(row.exp) - left);
+      var vx = left + bw + 5;
+      /* 실측 기준선이 값 라벨을 가로지르면 라벨을 기준선 오른쪽으로 비켜둔다 */
+      if (mx > vx - 3 && mx < vx + 48) vx = mx + 6;
+      o.push('<g><title>' + esc(row.key + ' ' + row.name + ' · 예상 ' + row.exp.toFixed(2) + 'mm (' + sgn(row.diff) + 'mm)') + '</title>');
+      o.push('<text x="' + (left - 7) + '" y="' + (y + 14.2) + '" text-anchor="end" font-size="11.5" font-weight="800" fill="' +
+        (isBest ? BRAND_DEEP : '#475467') + '">' + row.key + '</text>');
+      o.push('<rect x="' + left + '" y="' + y + '" width="' + bw.toFixed(1) + '" height="' + barH + '" rx="5" fill="' + fill + '"/>');
+      o.push('<text x="' + vx.toFixed(1) + '" y="' + (y + 14.2) + '" font-size="10" font-weight="800" fill="' +
+        (isBest ? BRAND_DEEP : '#475467') + '" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">' + row.exp.toFixed(2) + '</text>');
+      o.push('<text x="' + (vx + 23).toFixed(1) + '" y="' + (y + 14.2) + '" font-size="9" font-weight="700" fill="' +
+        (isBest ? BRAND : '#8b95a5') + '" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">' + sgn(row.diff) + '</text>');
+      o.push('</g>');
+    });
+
+    o.push('<line x1="' + mx.toFixed(1) + '" y1="20" x2="' + mx.toFixed(1) + '" y2="158" stroke="' + WARN +
+      '" stroke-width="1.5" stroke-dasharray="4 3"/>');
+    var anchor = (mx > (left + right) / 2 + 24) ? "end" : "start";
+    var lx = anchor === "end" ? mx - 5 : mx + 5;
+    o.push('<text x="' + lx.toFixed(1) + '" y="14" text-anchor="' + anchor + '" font-size="9.5" font-weight="800" fill="' +
+      WARN + '">실측 ' + r.measured.toFixed(2) + 'mm</text>');
+    o.push('</svg>');
+    return o.join("");
+  }
+
+  /* ---------------- SVG: 추정 굴절률 n 스케일 (신뢰 범위 띠) ---------------- */
+  function buildNSvg(r) {
+    var W = 360, H = 72;
+    var x0 = 40, x1 = 322, lo = 1.50, hi = 1.85;
+    function nx(n) { return x0 + (clamp(n, lo, hi) - lo) / (hi - lo) * (x1 - x0); }
+    var o = [];
+    o.push('<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="추정 굴절률 n ' + r.nMid.toFixed(2) +
+      ', 신뢰 범위 ' + r.nMin.toFixed(2) + '부터 ' + r.nMax.toFixed(2) + '." xmlns="' + SVG_NS + '">');
+    o.push('<line x1="' + x0 + '" y1="41" x2="' + x1 + '" y2="41" stroke="#dfe5ec" stroke-width="2" stroke-linecap="round"/>');
+    var bL = nx(r.nMin), bR = nx(r.nMax);
+    o.push('<rect x="' + bL.toFixed(1) + '" y="31" width="' + Math.max(2, bR - bL).toFixed(1) + '" height="20" rx="10" fill="#bcd8f0" fill-opacity="' +
+      (r.validN ? '0.9' : '0.55') + '"/>');
+    STAGES.forEach(function (st) {
+      var x = nx(st.n);
+      o.push('<line x1="' + x.toFixed(1) + '" y1="36" x2="' + x.toFixed(1) + '" y2="48" stroke="#8b95a5" stroke-width="1.2"/>');
+      o.push('<text x="' + x.toFixed(1) + '" y="61" text-anchor="middle" font-size="8.5" font-weight="700" fill="#475467">' + st.key + '</text>');
+    });
+    o.push('<text x="' + x0 + '" y="61" text-anchor="start" font-size="8" font-weight="600" fill="#8b95a5">1.50</text>');
+    o.push('<text x="' + x1 + '" y="61" text-anchor="end" font-size="8" font-weight="600" fill="#8b95a5">1.85</text>');
+    var mx = nx(r.nMid);
+    var col = r.validN ? BRAND : WARN;
+    o.push('<line x1="' + mx.toFixed(1) + '" y1="13" x2="' + mx.toFixed(1) + '" y2="53" stroke="' + col +
+      '" stroke-width="2.2" stroke-linecap="round"/>');
+    o.push('<circle cx="' + mx.toFixed(1) + '" cy="13" r="3.2" fill="' + col + '"/>');
+    var labX = clamp(mx, 36, W - 44);
+    o.push('<text x="' + labX.toFixed(1) + '" y="7.5" text-anchor="middle" font-size="9.5" font-weight="800" fill="' +
+      (r.validN ? BRAND_DEEP : WARN) + '">n ' + r.nMid.toFixed(2) + '</text>');
+    o.push('</svg>');
+    return o.join("");
+  }
+
+  /* ---------------- 상용 4단계 비교 표 ---------------- */
+  function buildTable(r) {
+    var host = $("revTable");
+    var html = '<div class="cmp-head"><span>상용 단계</span><span>설계 n</span><span>예상 두께</span><span>예상 − 실측</span></div>';
+    r.rows.forEach(function (row) {
+      var isBest = row.key === r.best.key;
+      var isNear = r.boundary && row.key === r.second.key;
+      var cls = "cmp-row" + (isBest ? " is-now" : (isNear ? " is-near" : ""));
+      var tag = isBest
+        ? '<span class="rev-pick">최근접</span>'
+        : (isNear ? '<span class="rev-pick is-near">경계</span>' : '');
+      html += '<div class="' + cls + '">' +
+        '<div class="cn">' + row.key + ' ' + row.name + '<small>아베수 ' + row.abbe + '</small>' + tag + '</div>' +
+        '<div class="cv">' + row.n.toFixed(3) + '</div>' +
+        '<div class="cv">' + row.exp.toFixed(2) + '<small>mm</small></div>' +
+        '<div class="cv">' + sgn(row.diff) + '<small>mm</small></div>' +
+        '</div>';
+    });
+    host.innerHTML = html;
+  }
+
+  /* ---------------- 렌더 ---------------- */
+  function render() {
+    var r = compute();
+    last = r;
+
+    /* 공유 입력값 → 역산 컨트롤 */
+    el.rSph.value = r.sph;     el.rSphOut.innerHTML = fmtD(r.sph) + "<small>D</small>";
+    el.rCyl.value = r.cyl;     el.rCylOut.innerHTML = fmtD(r.cyl) + "<small>D</small>";
+    el.rLens.value = r.A;      el.rLensOut.innerHTML = r.A + "<small>mm</small>";
+    el.rBridge.value = r.bridge; el.rBridgeOut.innerHTML = r.bridge + "<small>mm</small>";
+    el.rPd.value = r.pd;       el.rPdOut.innerHTML = r.pd + "<small>mm</small>";
+
+    var track = T_TRACK[rev.type];
+    el.tLow.min = track.min; el.tLow.max = track.max;
+    el.tHigh.min = track.min; el.tHigh.max = track.max;
+    el.tLow.value = rev.tLow; el.tHigh.value = rev.tHigh;
+    el.tLowOut.textContent = rev.tLow.toFixed(2);
+    el.tHighOut.textContent = rev.tHigh.toFixed(2);
+    el.tRangeOut.innerHTML = rev.tLow.toFixed(2) + "~" + rev.tHigh.toFixed(2) + "<small>mm</small>";
+    el.tMidHint.textContent = r.tMid.toFixed(2) + "mm";
+
+    if (document.activeElement !== el.rThick) el.rThick.value = rev.thick.toFixed(2);
+    el.rThickRange.value = rev.thick;
+
+    var isMinus = rev.type === "minus";
+    document.querySelectorAll('input[name="revType"]').forEach(function (radio) {
+      radio.checked = (radio.value === rev.type);
+    });
+    el.revTypeOut.innerHTML = (isMinus ? "근시" : "원시") + "<small>" + (isMinus ? "가장자리" : "중심") + "</small>";
+    el.revTypeSub.textContent = isMinus ? "실측 두께는 가장자리(테두리)에서 잽니다" : "실측 두께는 중심에서 잽니다";
+    el.revThickWhere.textContent = isMinus ? "· 가장자리" : "· 중심";
+    el.tRangeSub.textContent = isMinus
+      ? "가장 얇은 부분(근시=중심)의 가정 범위"
+      : "가장 얇은 부분(원시=가장자리)의 가정 범위";
+
+    /* 경고 */
+    var warnEl = $("revWarn"), warnList = $("revWarnList");
+    warnEl.hidden = r.warnings.length === 0;
+    warnList.innerHTML = r.warnings.map(function (w) { return "<li>" + esc(w) + "</li>"; }).join("");
+
+    /* 판정 */
+    var stageEl = $("revStage"), nameEl = $("revStageName"), subEl = $("revStageSub");
+    var tagEl = $("revTag"), badgeEl = $("revBadge"), lineEl = $("revVerdictLine");
+    var nValEl = $("revNVal"), nRangeEl = $("revNRange");
+    stageEl.classList.remove("is-range");
+    var measTxt = r.measured.toFixed(2) + "mm";
+
+    if (!r.canCalc) {
+      stageEl.textContent = "—";
+      nameEl.textContent = r.P <= 0 ? "도수 0.00D" : "최소 두께 확인";
+      subEl.textContent = r.P <= 0 ? "역산 불가" : "실측 ≤ 최소 두께";
+      tagEl.textContent = "역산 불가";
+      badgeEl.textContent = "입력 확인";
+      lineEl.innerHTML = r.P <= 0
+        ? "합산 도수가 <b>0.00D</b>라 굴절률을 역산할 수 없습니다. SPH·CYL을 입력해 주세요."
+        : "실측 두께 <b>" + measTxt + "</b>가 가정한 최소 두께(" + r.tMid.toFixed(2) +
+          "mm) 이하입니다. 최소 두께 범위를 낮추거나 실측값을 다시 확인해 주세요.";
+      nValEl.textContent = "—"; nRangeEl.textContent = "—";
+    } else if (!r.validN) {
+      stageEl.textContent = r.best.key;
+      nameEl.textContent = r.best.name;
+      subEl.textContent = "n " + r.best.n.toFixed(3) + " · 아베수 " + r.best.abbe;
+      tagEl.textContent = "참고 최근접 단계";
+      badgeEl.textContent = "범위 밖 · 재확인 필요";
+      lineEl.innerHTML = "실측 <b>" + measTxt + "</b> 기준 가장 가까운 상용 단계는 <b>" + r.best.key + "</b>(" +
+        r.best.exp.toFixed(2) + "mm, 예상 − 실측 " + sgn(r.best.diff) + "mm)이지만, 추정 n <b>" + r.nMid.toFixed(2) +
+        "</b>" + ega(r.nMid.toFixed(2)) + " 상용 범위(1.50~1.82)를 벗어났습니다. 측정값 또는 최소 두께 범위를 재확인해 주세요.";
+      nValEl.textContent = r.nMid.toFixed(2);
+      nRangeEl.textContent = r.nMin.toFixed(2) + " ~ " + r.nMax.toFixed(2);
+    } else if (r.boundary) {
+      var loRow = (r.second.n < r.best.n) ? r.second : r.best;
+      var hiRow = (r.second.n < r.best.n) ? r.best : r.second;
+      stageEl.textContent = loRow.key + " ~ " + hiRow.key;
+      stageEl.classList.add("is-range");
+      nameEl.textContent = "단계 경계 구간";
+      subEl.textContent = "n " + loRow.n.toFixed(3) + " ~ " + hiRow.n.toFixed(3) + " 사이";
+      tagEl.textContent = "추정 경계 구간";
+      badgeEl.textContent = "1·2위 오차 차 " + r.gap.toFixed(2) + "mm ≤ 0.22";
+      lineEl.innerHTML = "실측 <b>" + measTxt + "</b> 기준: <b>" + r.best.key + "</b> → " + r.best.exp.toFixed(2) +
+        "mm(예상 − 실측 " + sgn(r.best.diff) + "mm), <b>" + r.second.key + "</b> → " + r.second.exp.toFixed(2) +
+        "mm(" + sgn(r.second.diff) + "mm). 두 단계 오차 차이가 <b>" + r.gap.toFixed(2) +
+        "mm</b>(≤ 0.22mm)라 <b>" + loRow.key + " ~ " + hiRow.key +
+        " 단계 경계</b>로 봅니다. 난시축·비구면 여부에 따라 갈릴 수 있습니다.";
+      nValEl.textContent = r.nMid.toFixed(2);
+      nRangeEl.textContent = r.nMin.toFixed(2) + " ~ " + r.nMax.toFixed(2);
+    } else {
+      stageEl.textContent = r.best.key;
+      nameEl.textContent = r.best.name;
+      subEl.textContent = "n " + r.best.n.toFixed(3) + " · 아베수 " + r.best.abbe;
+      tagEl.textContent = "추정 최유력 단계";
+      badgeEl.textContent = "2위와 " + r.gap.toFixed(2) + "mm 차";
+      lineEl.innerHTML = "실측 <b>" + measTxt + "</b>는 <b>" + r.best.key + "</b> 단계 예상 두께 <b>" +
+        r.best.exp.toFixed(2) + "mm</b>(예상 − 실측 " + sgn(r.best.diff) + "mm)에 가장 가깝습니다. 2순위 <b>" + r.second.key +
+        "</b>: " + r.second.exp.toFixed(2) + "mm(" + sgn(r.second.diff) + "mm), 오차 차이 <b>" + r.gap.toFixed(2) +
+        "mm</b> — 단일 단계로 추정합니다.";
+      nValEl.textContent = r.nMid.toFixed(2);
+      nRangeEl.textContent = r.nMin.toFixed(2) + " ~ " + r.nMax.toFixed(2);
+    }
+
+    /* 스탯 */
+    $("rvP").innerHTML = r.P.toFixed(2) + "<small>D</small>";
+    $("rvR").innerHTML = r.r.toFixed(1) + "<small>mm</small>";
+    $("rvFpd").innerHTML = r.fpd + "<small>mm</small> · " + sgn(r.d, 1) + "<small>mm</small>";
+    $("rvSe").innerHTML = fmtD(r.se) + "<small>D</small>";
+    $("rvT").innerHTML = r.tLow.toFixed(2) + "~" + r.tHigh.toFixed(2) + "<small>mm</small>";
+    $("rvGap").innerHTML = (r.gap == null) ? "—" : r.gap.toFixed(2) + "<small>mm</small>";
+
+    /* 차트 · 표 */
+    var chartBlock = $("revChartBlock"), tableBlock = $("revTableBlock");
+    if (!r.canCalc) {
+      chartBlock.hidden = true;
+      tableBlock.hidden = true;
+    } else {
+      chartBlock.hidden = false;
+      tableBlock.hidden = false;
+      $("revChartIntro").innerHTML = "최소 두께 가운데값 <b>" + r.tMid.toFixed(2) + "mm</b> 기준 · 점선은 실측 <b>" +
+        measTxt + "</b>";
+      $("revChartWrap").innerHTML = buildBarSvg(r);
+      $("revNMidCap").textContent = "n " + r.nMid.toFixed(2) + " · " + r.nMin.toFixed(2) + "~" + r.nMax.toFixed(2) +
+        (r.validN ? "" : " (범위 밖)");
+      $("revNSvg").innerHTML = buildNSvg(r);
+      $("revTableIntro").innerHTML = "최소 두께 가운데값 <b>" + r.tMid.toFixed(2) + "mm</b> 기준 예상 두께입니다. 실측 " +
+        measTxt + "에 가장 가까운 단계는 <b>" + r.best.key + "</b>입니다.";
+      buildTable(r);
+    }
+  }
+
+  /* ---------------- 토스트 · 복사 ---------------- */
+  function toastShow(msg) {
+    var t = $("toast");
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove("show"); }, 1800);
+  }
+  function execCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-1000px";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function resultText() {
+    if (!last) return "";
+    var r = last;
+    var L = [];
+    L.push("[압축 단계 역산 결과]");
+    L.push("도수 SPH " + fmtD(r.sph) + " / CYL " + fmtD(r.cyl) + " · " +
+      (r.type === "minus" ? "근시(가장자리 측정)" : "원시(중심 측정)"));
+    L.push("프레임 A " + r.A + "mm · DBL " + r.bridge + "mm · PD " + r.pd + "mm → FPD " + r.fpd +
+      "mm · 편심 " + sgn(r.d, 1) + "mm · r " + r.r.toFixed(1) + "mm");
+    L.push("최대 굴절력 P " + r.P.toFixed(2) + "D · 등가구면도수 SE " + fmtD(r.se) + "D");
+    L.push("실측 두께 " + r.measured.toFixed(2) + "mm · 최소 두께 가정 " + r.tLow.toFixed(2) + "~" +
+      r.tHigh.toFixed(2) + "mm (가운데 " + r.tMid.toFixed(2) + "mm)");
+    if (!r.canCalc) {
+      L.push("역산 불가: " + r.warnings.join(" "));
+    } else {
+      L.push("추정 굴절률 n " + r.nMid.toFixed(2) + " (신뢰 범위 " + r.nMin.toFixed(2) + "~" + r.nMax.toFixed(2) + ")");
+      var verdict = r.boundary
+        ? ((r.second.n < r.best.n ? r.second.key : r.best.key) + " ~ " + (r.second.n < r.best.n ? r.best.key : r.second.key) + " 단계 경계")
+        : (r.best.key + " " + r.best.name + " 단계");
+      L.push("판정: " + verdict + " · 최근접 예상 " + r.best.exp.toFixed(2) + "mm (" + sgn(r.best.diff) + "mm)");
+      L.push("단계별 예상: " + r.rows.map(function (x) {
+        return x.key + " " + x.exp.toFixed(2) + "mm(" + sgn(x.diff) + ")";
+      }).join(" / "));
+      r.warnings.forEach(function (w) { L.push("! " + w); });
+    }
+    L.push("※ 기하학적 추정치입니다. 비구면 왜곡·테 홈 가림·난시축·제조사 편차가 있어 정밀 측정기(렌즈미터·마이크로미터) 확인이 필요합니다.");
+    return L.join("\n");
+  }
+  $("revCopyBtn").addEventListener("click", function () {
+    var txt = resultText();
+    if (!txt) return;
+    function done() { toastShow("역산 결과를 복사했습니다"); }
+    function fail() { toastShow("복사가 막혔습니다"); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done).catch(function () {
+        if (execCopy(txt)) done(); else fail();
+      });
+    } else if (execCopy(txt)) done(); else fail();
+  });
+
+  /* ---------------- 공유 입력 동기화 ---------------- */
+  function pushFwd(key, value) {
+    var node = fwd[key];
+    if (!node) return;
+    if (node.value !== String(value)) {
+      node.value = value;
+      node.dispatchEvent(new Event("input", { bubbles: true }));
+    } else {
+      render();
+    }
+  }
+  document.querySelectorAll(".rev-field input[data-fwd]").forEach(function (inp) {
+    inp.addEventListener("input", function () {
+      var key = this.dataset.fwd;
+      var val = (key === "sph" || key === "cyl") ? parseFloat(this.value) : parseInt(this.value, 10);
+      pushFwd(key, val);
+    });
+  });
+  /* 정방향 render()가 끝날 때마다 호출됨 (live 스크립트에 1줄 연결) */
+  window.__revSync = function () { render(); };
+
+  function setThick(v) {
+    rev.thick = clamp(round2(v), 0.50, 12.00);
+    render();
+  }
+  el.rThickRange.addEventListener("input", function () { setThick(parseFloat(this.value)); });
+  el.rThick.addEventListener("input", function () {
+    var v = parseFloat(this.value);
+    if (!isFinite(v)) return;
+    rev.thick = clamp(round2(v), 0.50, 12.00);
+    render();
+  });
+  el.rThick.addEventListener("blur", function () { this.value = rev.thick.toFixed(2); });
+  $("thickMinus").addEventListener("click", function () { setThick(rev.thick - 0.05); });
+  $("thickPlus").addEventListener("click", function () { setThick(rev.thick + 0.05); });
+
+  function setTRange(which, v) {
+    v = round2(v);
+    var track = T_TRACK[rev.type];
+    if (which === "low") {
+      rev.tLow = clamp(v, track.min, Math.min(track.max, rev.tHigh - 0.05));
+    } else {
+      rev.tHigh = clamp(v, Math.max(track.min, rev.tLow + 0.05), track.max);
+    }
+    render();
+  }
+  el.tLow.addEventListener("input", function () { setTRange("low", parseFloat(this.value)); });
+  el.tHigh.addEventListener("input", function () { setTRange("high", parseFloat(this.value)); });
+
+  document.querySelectorAll('input[name="revType"]').forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (!this.checked) return;
+      rev.type = this.value;
+      var d = T_DEFAULT[rev.type];
+      rev.tLow = d[0];
+      rev.tHigh = d[1];
+      render();
+    });
+  });
+
+  $("revResetBtn").addEventListener("click", function () {
+    rev.type = DEF.type;
+    rev.thick = DEF.thick;
+    rev.tLow = T_DEFAULT[DEF.type][0];
+    rev.tHigh = T_DEFAULT[DEF.type][1];
+    ["sph", "cyl", "lens", "bridge", "pd"].forEach(function (k) {
+      if (fwd[k].value !== String(DEF[k])) {
+        fwd[k].value = DEF[k];
+        fwd[k].dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    });
+    render();
+    toastShow("초기화했습니다");
+  });
+
+  /* ---------------- 탭 전환 ---------------- */
+  var tabForward = $("tabForward"), tabReverse = $("tabReverse");
+  var panelForward = $("panelForward"), panelReverse = $("panelReverse");
+  function activate(mode, focus, skipHash) {
+    var isRev = (mode !== "forward");
+    tabReverse.setAttribute("aria-selected", String(isRev));
+    tabForward.setAttribute("aria-selected", String(!isRev));
+    tabReverse.tabIndex = isRev ? 0 : -1;
+    tabForward.tabIndex = isRev ? -1 : 0;
+    panelReverse.hidden = !isRev;
+    panelForward.hidden = isRev;
+    if (isRev) render();
+    if (focus) (isRev ? tabReverse : tabForward).focus();
+    if (!skipHash) {
+      try { history.replaceState(null, "", isRev ? "#reverse" : "#forward"); } catch (e) {}
+    }
+  }
+  tabForward.addEventListener("click", function () { activate("forward"); });
+  tabReverse.addEventListener("click", function () { activate("reverse"); });
+  [tabForward, tabReverse].forEach(function (btn) {
+    btn.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        e.preventDefault();
+        activate(btn === tabReverse ? "forward" : "reverse", true);
+      }
+    });
+  });
+
+  /* 초기 상태: 해시가 #reverse일 때만 역산 탭, 기본은 정방향(두께 계산) 탭 */
+  activate(location.hash === "#reverse" ? "reverse" : "forward", false, true);
+  window.addEventListener("hashchange", function () {
+    if (location.hash === "#reverse") activate("reverse");
+    else if (location.hash === "#forward" || location.hash === "") activate("forward");
+  });
+  render();
+})();
+</script>
+
 </body>
 </html>
