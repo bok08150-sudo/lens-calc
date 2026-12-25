@@ -634,6 +634,33 @@
   .faq-list .faq-a{margin:0;padding:0 16px 15px 34px;font-size:13px;line-height:1.75;color:var(--ink-2)}
   .faq-list .faq-a b{color:var(--ink);font-weight:700}
 
+  /* ---------- 누진다초점 상담 카드 배너 (하단) ---------- */
+  .consult-banner{
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;
+    margin:0 0 34px;padding:18px 20px 17px;border-radius:18px;
+    background:linear-gradient(135deg,#0b2b47 0%,#0f5ea8 100%);
+    color:#fff;box-shadow:var(--shadow);
+  }
+  .consult-banner .cb-text{flex:1 1 340px;min-width:0}
+  .consult-banner .cb-title{margin:0 0 5px;font-size:16px;font-weight:800;line-height:1.45;letter-spacing:-0.02em;color:#fff}
+  .consult-banner .cb-sub{margin:0;font-size:12.5px;line-height:1.6;color:#c9dcec}
+  .consult-banner .cb-actions{display:flex;flex-wrap:wrap;gap:8px}
+  .consult-banner a{
+    display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 17px;
+    border-radius:999px;font-size:13.5px;font-weight:800;letter-spacing:-0.01em;
+    text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent;
+    transition:background .15s;
+  }
+  .consult-banner .cb-preview{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.42)}
+  .consult-banner .cb-preview:hover{background:rgba(255,255,255,.24)}
+  .consult-banner .cb-buy{background:#fff;color:#0b2b47}
+  .consult-banner .cb-buy:hover{background:#eaf2fb}
+  @media (max-width:520px){
+    .consult-banner{padding:16px 14px 14px}
+    .consult-banner .cb-actions{width:100%}
+    .consult-banner a{flex:1 1 100%}
+  }
+
   /* ---------- footer ---------- */
   .site-footer{border-top:1px solid var(--line);background:#fff;padding:18px 0 26px}
   .site-footer p{margin:0;font-size:11px;line-height:1.65;color:var(--ink-3)}
@@ -1243,6 +1270,18 @@
         <summary>계산기 두께 수치는 실제 렌즈와 같은가요?</summary>
         <p class="faq-a">브릿지·PD로 FPD를 구하고 굴절률·광학중심에서의 거리·최소 중심 두께(근시 1.0mm · 원시 1.2mm)만 반영한 <b>이상화된 근사 추정치</b>입니다. 실제 두께는 렌즈 블랭크 지름, 테 커브·림 형상(측면 커버형·반무테·홈파기), 가장자리 가공 방식에 따라 달라지므로 매장에서 실물 샘플로 확인하세요. 처방·조제는 반드시 안경원 검안 후 진행해야 합니다.</p>
       </details>
+    </div>
+  </section>
+
+  <!-- ================= 누진다초점 상담 카드 8장 세트 배너 ================= -->
+  <section class="consult-banner" aria-labelledby="consultBannerTitle">
+    <div class="cb-text">
+      <h2 class="cb-title" id="consultBannerTitle">누진다초점 상담, 말로만 설명하지 마세요 — 현직 안경사용 상담 카드 8장 세트</h2>
+      <p class="cb-sub">원·중·근 시야 지도, 등급별 비교, 4주 적응 체크리스트, FAQ, 피팅·AS 체크폼까지 A4 가로 8장 · 인쇄·태블릿 겸용</p>
+    </div>
+    <div class="cb-actions">
+      <a class="cb-preview" href="progressive-consult-cards-preview-1p.pdf" target="_blank" rel="noopener">1장 무료 미리보기</a>
+      <a class="cb-buy" href="https://buy.polar.sh/polar_cl_mSf9rq50Qvb7DLwlIutcy6b3q7ZL9AwhvL6Bt12uK31" target="_blank" rel="noopener">전체 8장 4,900원</a>
     </div>
   </section>
 
